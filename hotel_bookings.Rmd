@@ -22,43 +22,29 @@ editor_options:
     wrap: 72
 ---
 
-Este documento recoge el script original en R (`hotel_bookings.R`)
-dividido en bloques de código (*chunks*) para poder ejecutar el análisis
-de forma interactiva en RStudio, **bloque a bloque**. El código R es el
-mismo del script original; solo se han traducido al castellano los
-comentarios y los textos de los gráficos, y se han añadido textos
-explicativos en markdown. El script original se conserva sin cambios en
-`hotel_bookings.R`.
+Este documento recoge el script original en R (`hotel_bookings.R`) dividido en bloques de código (*chunks*) para poder ejecutar el análisis de forma interactiva en RStudio, **bloque a bloque**. El código R es el mismo del script original; solo se han traducido al castellano los comentarios y los textos de los gráficos, y se han añadido textos explicativos en markdown. El script original se conserva sin cambios en `hotel_bookings.R`.
 
-Este mismo análisis está traducido a Python en el cuaderno
-`hotel_bookings.ipynb`.
+Este mismo análisis está traducido a Python en el cuaderno `hotel_bookings.ipynb`.
 
 **Cómo trabajar con este documento en RStudio:**
 
--   Ejecutar un bloque completo: botón **Run Current Chunk** (▶) del
-    bloque o **Ctrl + Shift + Intro**.
+-   Ejecutar un bloque completo: botón **Run Current Chunk** (▶) del bloque o **Ctrl + Shift + Intro**.
 -   Ejecutar una línea o la selección actual: **Ctrl + Intro**.
--   Con el formato *R Notebook* (`html_notebook`), la salida de cada
-    bloque aparece de forma interactiva bajo el propio bloque.
+-   Con el formato *R Notebook* (`html_notebook`), la salida de cada bloque aparece de forma interactiva bajo el propio bloque.
 -   **Knit** (Ctrl + Shift + K) genera el informe HTML completo.
 
-> **Requisitos:** [R](https://www.r-project.org/) +
-> [RStudio](https://posit.co/downloads/) y los paquetes de R del
-> tutorial:
+> **Requisitos:** [R](https://www.r-project.org/) + [RStudio](https://posit.co/downloads/) y los paquetes de R del tutorial:
 >
 > ``` r
 > install.packages(c("ggplot2", "ggstatsplot", "marimekko", "fitdistrplus",
 >                    "MASS", "survival", "tidyverse", "lubridate", "countrycode"))
 > ```
 >
-> **Enlaces de interés:** 1. RStudio: <https://posit.co/downloads/> 2.
-> ggplot2: <https://ggplot2.tidyverse.org/> 3. Extensiones de ggplot2:
-> <https://exts.ggplot2.tidyverse.org/gallery/>
+> **Enlaces de interés:** 1. RStudio: <https://posit.co/downloads/> 2. ggplot2: <https://ggplot2.tidyverse.org/> 3. Extensiones de ggplot2: <https://exts.ggplot2.tidyverse.org/gallery/>
 
 ## 1. Carga de librerías
 
-Cargamos los paquetes de R que utiliza el tutorial original. Si algún
-paquete no estuviera instalado:
+Cargamos los paquetes de R que utiliza el tutorial original. Si algún paquete no estuviera instalado:
 
 > `install.packages(c("ggplot2", "ggstatsplot", "marimekko", "fitdistrplus", "MASS", "survival", "tidyverse", "lubridate", "countrycode"))`
 
@@ -88,53 +74,27 @@ dim(x)
 
 ## 3. Los datos: descripción de las variables
 
-Los datos proceden del artículo de referencia incluido en el repositorio
-(`hotel_bookings_paper.pdf`):
+Los datos proceden del artículo de referencia incluido en el repositorio (`hotel_bookings_paper.pdf`):
 
-> Antonio, N., de Almeida, A. y Nunes, L. (2019). *Hotel booking demand
-> datasets*. **Data in Brief** 22, 41–49.
-> <https://doi.org/10.1016/j.dib.2018.11.126>
+> Antonio, N., de Almeida, A. y Nunes, L. (2019). *Hotel booking demand datasets*. **Data in Brief** 22, 41–49. <https://doi.org/10.1016/j.dib.2018.11.126>
 
 Puntos clave del artículo:
 
--   Se recogen reservas de dos hoteles de Portugal: **H1**, un *resort*
-    de la región del Algarve (40.060 reservas), y **H2**, un hotel
-    urbano de Lisboa (79.330 reservas). El CSV de este repositorio une
-    ambos conjuntos y añade la columna `hotel`: 119.390 filas y 32
-    columnas.
--   Cada fila es una reserva hotelera, con llegada prevista entre el **1
-    de julio de 2015 y el 31 de agosto de 2017**, tanto si la estancia
-    se produjo como si la reserva se acabó cancelando.
--   Los datos están **anonimizados**: se eliminó cualquier elemento de
-    identificación del hotel o del cliente, y por eso los tipos de
-    habitación, las agencias y las empresas aparecen como códigos.
--   Los valores se extrajeron de las bases de datos SQL del PMS
-    (*Property Management System*) de cada hotel, con fecha de
-    referencia **el día anterior a la llegada prevista**, para evitar
-    fugas de información (*data leakage*) si se usan en modelos
-    predictivos.
--   En `agent`, `company` y `country`, el valor `"NULL"` **no es un dato
-    perdido**, sino "no aplicable" (por ejemplo, una reserva que no
-    procede de ninguna agencia de viajes).
--   Advertencia del artículo: es habitual que el cliente modifique la
-    reserva (personas, noches, tipo de habitación) en el check-in o
-    durante la estancia, y que la nacionalidad no se conozca hasta el
-    check-in. Por eso algunas variables tienen distribuciones distintas
-    según la reserva se cancele o no, y conviene tenerlo en cuenta al
-    analizar los datos.
+-   Se recogen reservas de dos hoteles de Portugal: **H1**, un *resort* de la región del Algarve (40.060 reservas), y **H2**, un hotel urbano de Lisboa (79.330 reservas). El CSV de este repositorio une ambos conjuntos y añade la columna `hotel`: 119.390 filas y 32 columnas.
+-   Cada fila es una reserva hotelera, con llegada prevista entre el **1 de julio de 2015 y el 31 de agosto de 2017**, tanto si la estancia se produjo como si la reserva se acabó cancelando.
+-   Los datos están **anonimizados**: se eliminó cualquier elemento de identificación del hotel o del cliente, y por eso los tipos de habitación, las agencias y las empresas aparecen como códigos.
+-   Los valores se extrajeron de las bases de datos SQL del PMS (*Property Management System*) de cada hotel, con fecha de referencia **el día anterior a la llegada prevista**, para evitar fugas de información (*data leakage*) si se usan en modelos predictivos.
+-   En `agent`, `company` y `country`, el valor `"NULL"` **no es un dato perdido**, sino "no aplicable" (por ejemplo, una reserva que no procede de ninguna agencia de viajes).
+-   Advertencia del artículo: es habitual que el cliente modifique la reserva (personas, noches, tipo de habitación) en el check-in o durante la estancia, y que la nacionalidad no se conozca hasta el check-in. Por eso algunas variables tienen distribuciones distintas según la reserva se cancele o no, y conviene tenerlo en cuenta al analizar los datos.
 
 ### Diccionario de variables
 
-Las siguientes tablas describen el significado de las 32 columnas del
-CSV: las 31 variables del artículo de referencia, más la columna
-`hotel`, que identifica el hotel de cada reserva. Se trata de una
-traducción de la Tabla 1 del artículo, agrupada por temáticas para
-facilitar la lectura.
+Las siguientes tablas describen el significado de las 32 columnas del CSV: las 31 variables del artículo de referencia, más la columna `hotel`, que identifica el hotel de cada reserva. Se trata de una traducción de la Tabla 1 del artículo, agrupada por temáticas para facilitar la lectura.
 
 #### Reserva y estado de cancelación
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `hotel` | Categórica | Hotel de la reserva: 'Resort Hotel' (H1, un resort de la región del Algarve) o 'City Hotel' (H2, un hotel urbano de Lisboa). |
 | `is_canceled` | Categórica (0/1) | Indica si la reserva fue cancelada (1) o no (0). |
 | `lead_time` | Entera | Días transcurridos entre la fecha en que la reserva se introdujo en el PMS y la fecha de llegada. |
@@ -144,7 +104,7 @@ facilitar la lectura.
 #### Fechas de llegada
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `arrival_date_year` | Entera | Año de la fecha de llegada. |
 | `arrival_date_month` | Categórica | Mes de la fecha de llegada (12 categorías: 'January' a 'December'). |
 | `arrival_date_week_number` | Entera | Número de semana de la fecha de llegada. |
@@ -153,7 +113,7 @@ facilitar la lectura.
 #### Estancia y ocupación
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `stays_in_weekend_nights` | Entera | Noches de fin de semana (sábado o domingo) que el huésped se alojó o reservó alojarse en el hotel. |
 | `stays_in_week_nights` | Entera | Noches entre semana (de lunes a viernes) que el huésped se alojó o reservó alojarse en el hotel. |
 | `adults` | Entera | Número de adultos de la reserva. |
@@ -165,7 +125,7 @@ facilitar la lectura.
 #### Comidas, mercado y contrato
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `meal` | Categórica | Tipo de comida reservada, según los paquetes estándar del sector: Undefined/SC — sin paquete de comidas; BB — desayuno (Bed & Breakfast); HB — media pensión (desayuno y otra comida, normalmente cena); FB — pensión completa (desayuno, comida y cena). |
 | `market_segment` | Categórica | Segmento de mercado de la reserva; 'TA' significa agencias de viajes (Travel Agents) y 'TO' turoperadores (Tour Operators). |
 | `distribution_channel` | Categórica | Canal de distribución de la reserva; 'TA' significa agencias de viajes y 'TO' turoperadores. |
@@ -176,7 +136,7 @@ facilitar la lectura.
 #### Cliente
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `country` | Categórica | País de origen del huésped, en formato ISO 3166-3:2013 (código alfa-3, p. ej. 'PRT'). |
 | `is_repeated_guest` | Categórica (0/1) | Indica si la reserva corresponde a un cliente repetido (1) o no (0). |
 | `previous_cancellations` | Entera | Número de reservas anteriores del mismo cliente que fueron canceladas antes de la reserva actual (0 si no hay perfil de cliente asociado). |
@@ -188,7 +148,7 @@ facilitar la lectura.
 #### Precio y solicitudes especiales
 
 | Variable | Tipo | Descripción |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `adr` | Numérica | Tarifa media diaria (Average Daily Rate): suma de todas las transacciones de alojamiento dividida por el número total de noches de estancia. |
 | `required_car_parking_spaces` | Entera | Número de plazas de aparcamiento requeridas por el cliente. |
 | `total_of_special_requests` | Entera | Número de peticiones especiales del cliente (p. ej., dos camas individuales o una planta alta). |
@@ -200,14 +160,12 @@ facilitar la lectura.
 summary(x)
 ```
 
-Se observan algunos valores inesperados (¿valores atípicos?) en varias
-variables. Por ejemplo:
+Se observan algunos valores inesperados (¿valores atípicos?) en varias variables. Por ejemplo:
 
 1.  un máximo de 55 en `adults`;
 2.  un máximo de 10 en `children` (además de valores ausentes);
 3.  un máximo de 10 en `babies`;
-4.  valores negativos en la tarifa media diaria (`adr`) o valores muy
-    altos.
+4.  valores negativos en la tarifa media diaria (`adr`) o valores muy altos.
 
 ```{r}
 # Visualizamos el histograma de la variable 'adults' con ggplot2:
@@ -292,13 +250,9 @@ x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
 
 ### Estimación visual de la distribución
 
-¿Cuáles son las distribuciones candidatas más próximas para modelar el
-ADR? Con `descdist()` de *fitdistrplus* dibujamos el gráfico de Cullen y
-Frey: una nube *bootstrap* de pares (sesgo, curtosis) junto con las
-curvas teóricas de algunas distribuciones candidatas.
+¿Cuáles son las distribuciones candidatas más próximas para modelar el ADR? Con `descdist()` de *fitdistrplus* dibujamos el gráfico de Cullen y Frey: una nube *bootstrap* de pares (sesgo, curtosis) junto con las curvas teóricas de algunas distribuciones candidatas.
 
-> La celda puede tardar unos segundos (1.000 réplicas *bootstrap*, como
-> en `descdist(x$adr, boot = 1000)`).
+> La celda puede tardar unos segundos (1.000 réplicas *bootstrap*, como en `descdist(x$adr, boot = 1000)`).
 
 ```{r}
 # Estimamos visualmente los parámetros de la distribución: ¿cuáles son los
@@ -362,12 +316,9 @@ g=ggbetweenstats(data = x, x = hotel, y = adr, type="nonparametric")
 print(g)
 ```
 
-Nos centramos ahora en los orígenes turísticos de alto volumen (países
-con al menos 1.000 reservas).
+Nos centramos ahora en los orígenes turísticos de alto volumen (países con al menos 1.000 reservas).
 
-> **Notas:** - En el original se emplea `xx` como subconjunto de `x`,
-> aunque este nombre no es recomendable. - Algunos países no se
-> reconocen correctamente.
+> **Notas:** - En el original se emplea `xx` como subconjunto de `x`, aunque este nombre no es recomendable. - Algunos países no se reconocen correctamente.
 
 ```{r}
 # Traducimos los códigos ISO3 a nombres de país con countrycode():
@@ -424,10 +375,7 @@ print(g)
 
 ### Gráficos Marimekko
 
-El paquete `marimekko` de R incorpora `geom_marimekko()`, que recibe una
-fórmula `~ a | b`: la anchura de cada columna es proporcional a la
-frecuencia de `a` y, dentro de cada columna, los segmentos reflejan la
-proporción de `b`.
+El paquete `marimekko` de R incorpora `geom_marimekko()`, que recibe una fórmula `~ a | b`: la anchura de cada columna es proporcional a la frecuencia de `a` y, dentro de cada columna, los segmentos reflejan la proporción de `b`.
 
 ```{r}
 # ¿Están relacionadas las cancelaciones y el tipo de hotel?
@@ -442,9 +390,7 @@ g=ggplot(data = x) +
 print(g)
 ```
 
-¿Qué otro tipo de gráfico podría utilizarse para representar estos
-datos? Como alternativa, un gráfico de barras apiladas al 100 % muestra
-los porcentajes con claridad.
+¿Qué otro tipo de gráfico podría utilizarse para representar estos datos? Como alternativa, un gráfico de barras apiladas al 100 % muestra los porcentajes con claridad.
 
 ```{r}
 # Alternativa: gráfico de barras apiladas al 100 % (position = "fill"):
@@ -578,8 +524,4 @@ Otras variaciones posibles:
 
 ------------------------------------------------------------------------
 
-**Nota final:** el alumnado debería explorar la adición de datos
-demográficos o económicos para completar sus propias historias. Los
-artículos de referencia sobre el diseño del flujo de trabajo principal
-se encuentran en:
-<https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192>
+**Nota final:** el alumnado debería explorar la adición de datos demográficos o económicos para completar sus propias historias. Los artículos de referencia sobre el diseño del flujo de trabajo principal se encuentran en: <https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192>
