@@ -1,10 +1,3 @@
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(
-  warning = FALSE,
-  message = FALSE
-)
-```
-
 ---
 title: "Análisis visual de datos de reservas hoteleras (R)"
 author: "Julià Minguillón (tutorial original en R, septiembre de 2026)"
@@ -21,6 +14,14 @@ editor_options:
   markdown: 
     wrap: 72
 ---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE
+)
+```
+
 
 Este documento recoge el script original en R (`hotel_bookings.R`) dividido en bloques de código (*chunks*) para poder ejecutar el análisis de forma interactiva en RStudio, **bloque a bloque**. El código R es el mismo del script original; solo se han traducido al castellano los comentarios y los textos de los gráficos, y se han añadido textos explicativos en markdown. El script original se conserva sin cambios en `hotel_bookings.R`.
 
@@ -525,3 +526,709 @@ Otras variaciones posibles:
 ------------------------------------------------------------------------
 
 **Nota final:** el alumnado debería explorar la adición de datos demográficos o económicos para completar sus propias historias. Los artículos de referencia sobre el diseño del flujo de trabajo principal se encuentran en: <https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192>
+
+---
+
+## 8. Preguntas (#FPS)
+
+Este apartado recoge preguntas de análisis sobre el conjunto de datos, con
+bloques de código para visualizarlas y apartados de respuesta basados en lo que
+muestran los datos. **Todos los bloques empiezan por un comentario `#FPS`**
+(localizable con la búsqueda del editor). Los bloques asumen que se ha ejecutado
+el bloque de preparación siguiente (y, para los gráficos, la carga de librerías
+de la sección 1).
+
+```{r}
+#FPS Preparación: si no se han ejecutado los bloques anteriores, recargamos y
+# limpiamos los datos; en cualquier caso dejamos listas las variables que usan
+# los bloques de preguntas.
+if (!exists("x")) {
+  x <- read.csv("hotel_bookings.csv", stringsAsFactors = TRUE)
+  x[is.na(x$children), 'children'] <- 0
+  x <- x[x$adults < 5 & x$children < 5 & x$babies < 5, ]
+  x <- x[x$adr > 0 & x$adr < 1000, ]
+  x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
+         (x$adults + x$children + x$babies) > 0, ]
+}
+if (!"dia" %in% names(x)) {
+  x$dia <- as.Date(paste0(x$arrival_date_year, "-", x$arrival_date_month, "-",
+                          x$arrival_date_day_of_month), format = "%Y-%B-%d")
+}
+MESES_EN <- c("January", "February", "March", "April", "May", "June", "July",
+              "August", "September", "October", "November", "December")
+MESES_ES <- c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+              "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+x$mes_num <- as.integer(format(x$dia, "%m"))
+x$mes <- factor(MESES_ES[match(x$arrival_date_month, MESES_EN)], levels = MESES_ES)
+x$is_canceled <- as.factor(x$is_canceled)
+x$cancelada <- factor(ifelse(as.character(x$is_canceled) == "1",
+                             "Cancelada", "No cancelada"),
+                      levels = c("No cancelada", "Cancelada"))
+x$cancelada01 <- as.numeric(as.character(x$is_canceled))
+```
+
+### P1. ¿Por qué el porcentaje de cancelación es más alto en la ciudad?
+
+> **Gráfico recomendado:** gráfico de barras apiladas al 100 % o barras
+> agrupadas.
+> **Variables a cruzar:** `hotel` vs. cancelación (`is_canceled`), desglosado
+> por `market_segment` o `deposit_type`.
+> **Insight esperado:** las cancelaciones en el hotel urbano suelen ser mayores
+> porque concentra una elevada proporción de reservas de tipo *Online TA* y
+> reservas sin depósito (*No Deposit*), donde el cliente no asume una
+> penalización económica por cancelar. En el *resort*, el viaje vacacional
+> implica una mayor planificación previa.
+
+```{r}
+#FPS P1 - Premisa: ¿se cancela más en el hotel urbano? Tabla y barras apiladas
+# al 100% de la tasa de cancelación según el tipo de hotel.
+tasa_hotel <- x %>%
+  group_by(hotel) %>%
+  summarise(reservas = n(),
+            cancelaciones = sum(cancelada01),
+            tasa_cancelacion = mean(cancelada01), .groups = "drop")
+tasa_hotel
+
+g=ggplot(data = x, aes(x = hotel, fill = cancelada)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Tasa de cancelación según el tipo de hotel",
+       x = "Tipo de hotel", y = "Proporción", fill = "")
+print(g)
+```
+
+```{r}
+#FPS P1 - Barras apiladas al 100% de 'hotel' vs. cancelación, desglosadas por
+# segmento de mercado (market_segment):
+g=ggplot(data = x, aes(x = hotel, fill = cancelada)) +
+  geom_bar(position = "fill") +
+  facet_wrap(~ market_segment) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Cancelación por tipo de hotel y segmento de mercado",
+       x = "Tipo de hotel", y = "Proporción", fill = "") +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+print(g)
+```
+
+```{r}
+#FPS P1 - Barras apiladas al 100% desglosadas por tipo de depósito
+# (deposit_type):
+g=ggplot(data = x, aes(x = hotel, fill = cancelada)) +
+  geom_bar(position = "fill") +
+  facet_wrap(~ deposit_type) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Cancelación por tipo de hotel y tipo de depósito",
+       x = "Tipo de hotel", y = "Proporción", fill = "") +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+print(g)
+```
+
+```{r}
+#FPS P1 - ¿Se sostiene el insight esperado? Peso de cada segmento y de cada
+# tipo de depósito en cada hotel, junto con su tasa de cancelación interna:
+mix_segmento <- x %>%
+  group_by(hotel, market_segment) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01),
+            .groups = "drop_last") %>%
+  mutate(peso = reservas / sum(reservas))
+mix_segmento
+
+mix_deposito <- x %>%
+  group_by(hotel, deposit_type) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01),
+            .groups = "drop_last") %>%
+  mutate(peso = reservas / sum(reservas))
+mix_deposito
+```
+
+```{r}
+#FPS P1 - Descomposición de la brecha: ¿cuánto se debe a la composición y
+# cuánto a las tasas internas? Calculamos la tasa que tendría el City Hotel si
+# tuviera la misma mezcla de segmentos (y de depósitos) que el Resort:
+tasa_city <- mean(x$cancelada01[x$hotel == "City Hotel"])
+tasa_resort <- mean(x$cancelada01[x$hotel == "Resort Hotel"])
+
+pesos_resort_segmento <- x %>%
+  filter(hotel == "Resort Hotel") %>%
+  count(market_segment, name = "reservas") %>%
+  mutate(peso = reservas / sum(reservas)) %>%
+  select(market_segment, peso)
+
+city_segmento <- x %>%
+  filter(hotel == "City Hotel") %>%
+  group_by(market_segment) %>%
+  summarise(reservas = n(), tasa = mean(cancelada01), .groups = "drop") %>%
+  left_join(pesos_resort_segmento, by = "market_segment") %>%
+  mutate(peso = replace_na(peso, 0))
+
+pesos_resort_deposito <- x %>%
+  filter(hotel == "Resort Hotel") %>%
+  count(deposit_type, name = "reservas") %>%
+  mutate(peso = reservas / sum(reservas)) %>%
+  select(deposit_type, peso)
+
+city_deposito <- x %>%
+  filter(hotel == "City Hotel") %>%
+  group_by(deposit_type) %>%
+  summarise(reservas = n(), tasa = mean(cancelada01), .groups = "drop") %>%
+  left_join(pesos_resort_deposito, by = "deposit_type") %>%
+  mutate(peso = replace_na(peso, 0))
+
+data.frame(
+  concepto = c("City Hotel observado",
+               "City Hotel con la mezcla de segmentos del Resort",
+               "City Hotel con la mezcla de depósitos del Resort",
+               "Resort Hotel observado"),
+  tasa = c(tasa_city,
+           sum(city_segmento$tasa * city_segmento$peso),
+           sum(city_deposito$tasa * city_deposito$peso),
+           tasa_resort)
+)
+```
+
+#### Respuesta
+
+La premisa es cierta: el **City Hotel cancela un 42,2 %** de sus reservas frente
+al **28,1 %** del *Resort Hotel* (una brecha de 14,1 puntos). Pero el insight
+esperado **solo se sostiene en parte**:
+
+- *Online TA* pesa algo más en la ciudad (49,4 % frente a 44,6 %), pero ese
+  segmento cancela prácticamente igual en ambos hoteles (37,6 % frente a
+  35,6 %): no explica la brecha.
+- El argumento del depósito queda **invertido**: las reservas *sin depósito*
+  (*No Deposit*) son mayoría en el **resort** (95,3 %), no en la ciudad
+  (83,5 %). Y el depósito no reembolsable (*Non Refund*), que en teoría
+  desincentiva la cancelación, **cancela un 99,8 %** en la ciudad y un 96,0 %
+  en el resort: en estos datos convive con la cancelación (probablemente se
+  asigna cuando el hotel aplica la penalización), no la evita.
+- La descomposición muestra que la **composición** explica una parte de la
+  brecha: si el City tuviera la mezcla de segmentos del Resort cancelaría un
+  **39,1 %** (unos 3 pp de los 14,1) y, con su mezcla de depósitos, un
+  **34,0 %** (unos 8 pp). El peso del bloque *Non Refund* en la ciudad (16,5 %
+  frente a 4,4 %) es el factor de composición más importante.
+- El resto procede de **tasas internas más altas** en la ciudad dentro del mismo
+  segmento: *Groups* cancela un 69,5 % en la ciudad frente a 43,0 % en el
+  resort, y *Offline TA/TO* un 43,3 % frente a 15,2 %.
+
+**Conclusión:** la ciudad no cancela "porque no haya penalización", sino porque
+concentra reservas de grupos y de operadores con gran antelación (ver P2) y un
+bloque *Non Refund* que en estos datos convive con la cancelación; el resort,
+con más venta directa y viaje vacacional planificado, cancela menos.
+
+### P2. ¿Cuánto más pronto se reserva un hotel (LeadTime), es menos probable que se cancele?
+
+> **Gráfico recomendado:** diagrama de caja (*boxplot*) o violín de `lead_time`
+> según el estado de cancelación, o barras agrupadas por tramos de antelación
+> (< 30 días, 31-90 días, > 90 días).
+> **Insight esperado:** ocurre lo contrario a la creencia popular: a mayor
+> antelación en la reserva (`lead_time` elevado), mayor es la tasa de
+> cancelación. Las reservas realizadas con meses de antelación sufren más
+> imprevistos y cambios de planes, mientras que las reservas de "última hora"
+> prácticamente no se cancelan.
+
+```{r}
+#FPS P2 - Distribución de la antelación ('lead_time') según el estado de la
+# reserva (violín + diagrama de caja):
+g=ggplot(data = x, aes(x = cancelada, y = lead_time, fill = cancelada)) +
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.1, outliers = FALSE) +
+  coord_flip() +
+  theme_light() +
+  labs(title = "Antelación de la reserva según su cancelación",
+       x = "", y = "Días de antelación (lead_time)", fill = "") +
+  scale_y_continuous(labels = scales::comma)
+print(g)
+
+x %>%
+  group_by(cancelada) %>%
+  summarise(reservas = n(),
+            mediana_lead_time = median(lead_time),
+            media_lead_time = mean(lead_time), .groups = "drop")
+```
+
+```{r}
+#FPS P2 - Tasa de cancelación por tramos de antelación, según el tipo de hotel:
+x$antelacion <- cut(x$lead_time, breaks = c(-Inf, 30, 90, 180, Inf),
+                    labels = c("< 30 días", "31-90 días", "91-180 días", "> 180 días"))
+
+x %>%
+  group_by(hotel, antelacion) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop")
+
+g=ggplot(data = x, aes(x = antelacion, fill = cancelada)) +
+  geom_bar(position = "fill") +
+  facet_wrap(~ hotel) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Tasa de cancelación según la antelación de la reserva",
+       x = "Antelación (lead_time)", y = "Proporción", fill = "")
+print(g)
+```
+
+#### Respuesta
+
+**Confirmado, y con fuerza: ocurre lo contrario de la creencia popular.** Las
+reservas que se cancelaron se hicieron, de mediana, **113 días** antes de la
+llegada frente a **47 días** de las que no se cancelaron (medias: 145,2 frente
+a 81,0). La tasa de cancelación crece de forma monótona con la antelación:
+
+- menos de 30 días: **18,9 %** (las reservas de última hora casi no se
+  cancelan);
+- 31-90 días: **37,9 %**;
+- 91-180 días: **44,9 %**;
+- más de 180 días: **57,2 %** (64,2 % en el City y 41,7 % en el Resort).
+
+Reservar con muchos meses de margen deja tiempo a imprevistos y cambios de
+planes, y además concentra las reservas de grupos y turoperadores (ver P1 y P3).
+
+### P3. ¿La distancia del país de origen es proporcional a la tasa de cancelación?
+
+> **Gráfico recomendado:** mapa de coropletas (o barras horizontales con el top
+> 10-15 de países de origen `country`) coloreado por la tasa media de
+> cancelación.
+> **Insight esperado:** los mercados de larga distancia (EE. UU., Asia) suelen
+> presentar menor tasa de cancelación porque la reserva del hotel va ligada a
+> vuelos no reembolsables de alto coste, a diferencia del mercado doméstico
+> (Portugal) o de proximidad (España / Reino Unido).
+
+```{r}
+#FPS P3 - Tasa de cancelación por país de origen (países con al menos 1.000
+# reservas), ordenada de mayor a menor:
+top_paises <- x %>%
+  filter(!is.na(country)) %>%
+  group_by(country) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01),
+            .groups = "drop") %>%
+  filter(reservas >= 1000) %>%
+  arrange(desc(tasa_cancelacion))
+top_paises
+
+g=ggplot(data = top_paises,
+         aes(x = reorder(country, tasa_cancelacion), y = tasa_cancelacion,
+             fill = tasa_cancelacion)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_gradient(low = "steelblue", high = "tomato") +
+  theme_light() +
+  labs(title = "Tasa de cancelación por país de origen (>1.000 reservas)",
+       x = "País de origen", y = "Tasa de cancelación", fill = "")
+print(g)
+```
+
+```{r}
+#FPS P3 - Proxy de distancia: comparamos el mercado doméstico (Portugal), el de
+# proximidad (resto de Europa) y el de larga distancia (resto del mundo).
+# Usamos countrycode() para obtener el continente de cada país:
+x$continente <- suppressWarnings(
+  countrycode(as.character(x$country), origin = "iso3c", destination = "continent"))
+x$distancia <- case_when(
+  is.na(x$country) ~ NA_character_,
+  x$country == "PRT" ~ "Portugal (nacional)",
+  x$continente == "Europe" ~ "Europa (proximidad)",
+  TRUE ~ "Larga distancia (resto del mundo)"
+)
+
+tabla_distancia <- x %>%
+  filter(!is.na(distancia)) %>%
+  group_by(distancia) %>%
+  summarise(reservas = n(),
+            tasa_cancelacion = mean(cancelada01),
+            antelacion_media = mean(lead_time), .groups = "drop") %>%
+  arrange(desc(tasa_cancelacion))
+tabla_distancia
+
+g=ggplot(data = tabla_distancia,
+         aes(x = distancia, y = tasa_cancelacion, fill = distancia)) +
+  geom_col(show.legend = FALSE) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Tasa de cancelación según la distancia del país de origen",
+       x = "", y = "Tasa de cancelación")
+print(g)
+```
+
+```{r}
+#FPS P3 - ¿Por qué Portugal cancela tanto? Perfil de las reservas nacionales
+# frente al resto: antelación y mezcla de segmentos de mercado:
+x %>%
+  mutate(origen = ifelse(country == "PRT", "Portugal", "Resto del mundo")) %>%
+  group_by(origen) %>%
+  summarise(reservas = n(),
+            antelacion_media = mean(lead_time),
+            tasa_cancelacion = mean(cancelada01),
+            pct_grupos = mean(market_segment == "Groups"),
+            pct_online_ta = mean(market_segment == "Online TA"),
+            .groups = "drop")
+```
+
+#### Respuesta
+
+La relación **no es proporcional ni monótona**. Agrupando los países por
+distancia:
+
+- Portugal (nacional): **58,1 %**, con diferencia la tasa más alta;
+- Europa de proximidad: **22,3 %**;
+- Larga distancia (resto del mundo): **31,9 %**.
+
+El mercado de larga distancia **no cancela menos que el europeo** (31,9 %
+frente a 22,3 %), aunque sí mucho menos que el doméstico. Entre los países con
+más de 1.000 reservas destacan PRT (58,1 %), BRA (37,5 %), ITA (35,5 %), ESP
+(25,6 %), USA (24,0 %), GBR (20,3 %), FRA (18,7 %) y DEU (16,8 %): el dato de
+EE. UU. se parece al europeo medio, mientras que Brasil cancela mucho.
+
+La clave no es la distancia, sino el **tipo de demanda**: las reservas
+portuguesas tienen más antelación media (118 frente a 96 días) y una mezcla muy
+distinta (un 29,2 % son *Groups* frente al 8,3 % del resto, y solo un 24,9 %
+*Online TA* frente al 63,1 %). El país actúa como proxy del segmento de
+cliente, no de los kilómetros.
+
+### P4. ¿Qué época del año tiene menos reservas o más cancelaciones? (Vacaciones del personal)
+
+> **Gráfico recomendado:** barras o líneas agrupadas por mes de llegada
+> (`arrival_date_month`) representando el volumen total de reservas frente a la
+> tasa de cancelación.
+> **Insight esperado:** los meses de invierno (noviembre a febrero) muestran el
+> valle de ocupación más pronunciado (especialmente en el *resort*), marcando la
+> ventana operativa idónea para programar mantenimiento y las vacaciones de la
+> plantilla.
+
+```{r}
+#FPS P4 - Volumen de reservas por mes y tipo de hotel. Ojo: el dataset cubre de
+# julio de 2015 a agosto de 2017, así que julio y agosto tienen datos de 3 años
+# y el resto de meses solo de 2; normalizamos dividiendo cada mes por el número
+# de años con datos.
+anios_mes <- x %>%
+  mutate(anyo = format(dia, "%Y")) %>%
+  distinct(mes_num, anyo) %>%
+  count(mes_num, name = "anios")
+
+volumen_mes <- x %>%
+  group_by(hotel, mes, mes_num) %>%
+  summarise(reservas = n(), .groups = "drop") %>%
+  left_join(anios_mes, by = "mes_num") %>%
+  mutate(reservas_medias = reservas / anios)
+
+g=ggplot(data = volumen_mes, aes(x = mes, y = reservas_medias, fill = hotel)) +
+  geom_col(position = "dodge") +
+  theme_light() +
+  labs(title = "Volumen medio de reservas por mes y tipo de hotel",
+       subtitle = "Normalizado por el número de años con datos de cada mes",
+       x = "Mes de llegada", y = "Reservas medias por año-mes", fill = "") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+print(g)
+```
+
+```{r}
+#FPS P4 - ¿Y cuándo se cancela más? Tasa de cancelación por mes y tipo de hotel
+# (las tasas no necesitan normalización):
+cancel_mes <- x %>%
+  group_by(hotel, mes) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop")
+
+g=ggplot(data = cancel_mes,
+         aes(x = mes, y = tasa_cancelacion, color = hotel, group = hotel)) +
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Tasa de cancelación por mes de llegada",
+       x = "Mes de llegada", y = "Tasa de cancelación", color = "Hotel") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+print(g)
+```
+
+#### Respuesta
+
+- **Menos reservas:** el valle de invierno (noviembre-febrero), con **enero**
+  como mes más flojo en ambos hoteles. Sin normalizar, julio y agosto parecen
+  los meses altos porque tienen datos de 3 años; corregido el sesgo, los meses
+  fuertes son primavera y principios de otoño.
+- **Más cancelaciones:** no en invierno, sino en **primavera** (abril 41,1 %,
+  junio 41,8 %, mayo 40,1 %). Enero (31,0 %) y noviembre (31,8 %) son los meses
+  con menos cancelaciones.
+- El City cancela más todos los meses (entre 37 % y 47 %) que el Resort (entre
+  15 % y 34 %), con mínimos del Resort en enero (15,0 %).
+
+**Ventana para las vacaciones del personal:** diciembre-febrero coincide con el
+valle de ocupación y con el mínimo de cancelaciones (menos carga de gestión).
+La primavera es, en cambio, la temporada de mayor conflictividad de reservas.
+
+### P5. Serie temporal: tendencia general de ventas (aumento/descenso)
+
+> **Gráfico recomendado:** gráfico de líneas de serie temporal agregando el
+> número de reservas por semana (`arrival_date_week_number`) o mes.
+> **Insight esperado:** el volumen de reservas muestra una tendencia global
+> creciente entre 2015 y 2016, estabilizándose en 2017.
+
+```{r}
+#FPS P5 - Tendencia general de reservas: serie temporal del volumen mensual.
+# Recuerda que 2015 (julio-diciembre) y 2017 (enero-agosto) son años parciales.
+mensual <- x %>%
+  mutate(anyo = format(dia, "%Y"),
+         fecha = as.Date(format(dia, "%Y-%m-01"))) %>%
+  group_by(fecha, anyo) %>%
+  summarise(reservas = n(), .groups = "drop")
+
+g=ggplot(data = mensual, aes(x = fecha, y = reservas, color = anyo, group = anyo)) +
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  theme_light() +
+  labs(title = "Volumen mensual de reservas",
+       x = "Mes de llegada", y = "Número de reservas", color = "Año")
+print(g)
+```
+
+```{r}
+#FPS P5 - ¿La tendencia crece o decrece? Comparamos las mismas ventanas de
+# meses entre años para no confundir la tendencia con la estacionalidad:
+jul_dic <- x %>%
+  mutate(anyo = format(dia, "%Y")) %>%
+  filter(mes_num >= 7) %>%
+  count(anyo, name = "julio_diciembre")
+ene_ago <- x %>%
+  mutate(anyo = format(dia, "%Y")) %>%
+  filter(mes_num <= 8) %>%
+  count(anyo, name = "enero_agosto")
+jul_dic
+ene_ago
+
+cat("Crecimiento julio-diciembre de 2015 a 2016:",
+    scales::percent(jul_dic$julio_diciembre[jul_dic$anyo == "2016"] /
+                    jul_dic$julio_diciembre[jul_dic$anyo == "2015"] - 1), "\n")
+cat("Crecimiento enero-agosto de 2016 a 2017:",
+    scales::percent(ene_ago$enero_agosto[ene_ago$anyo == "2017"] /
+                    ene_ago$enero_agosto[ene_ago$anyo == "2016"] - 1), "\n")
+```
+
+#### Respuesta
+
+La tendencia es **creciente, pero se modera** (se acerca a la estabilización del
+insight esperado), siempre dentro de una estacionalidad marcada con valles de
+invierno:
+
+- julio-diciembre de 2015 (21.407 reservas) → mismo periodo de 2016 (29.092):
+  **+35,9 %**;
+- enero-agosto de 2016 (36.197) → mismo periodo de 2017 (40.221): **+11,1 %**.
+
+**Aviso metodológico:** 2015 solo incluye julio-diciembre y 2017 solo
+enero-agosto; no hay que comparar los totales anuales sin ajustar por esto.
+
+### P6. Serie temporal: preferencia estacional entre Resort y Ciudad (campañas publicitarias)
+
+> **Gráfico recomendado:** gráfico de líneas doble (superpuestas) comparando en
+> el mismo eje la evolución semanal/mensual del *City Hotel* frente al *Resort
+> Hotel*.
+> **Insight esperado:** el *Resort Hotel* sufre un pico estacional masivo
+> concentrado entre junio y septiembre, mientras que el *City Hotel* mantiene
+> una demanda mucho más constante a lo largo del año con picos en primavera y
+> otoño. Esto justifica concentrar la inversión publicitaria del *resort* en
+> primavera y la del hotel urbano en otoño/invierno.
+
+```{r}
+#FPS P6 - Perfil estacional comparado de ambos hoteles (normalizado, como en
+# P4, por los años disponibles de cada mes):
+anios_mes <- x %>%
+  mutate(anyo = format(dia, "%Y")) %>%
+  distinct(mes_num, anyo) %>%
+  count(mes_num, name = "anios")
+
+perfil_hotel <- x %>%
+  group_by(hotel, mes, mes_num) %>%
+  summarise(reservas = n(), .groups = "drop") %>%
+  left_join(anios_mes, by = "mes_num") %>%
+  mutate(reservas_medias = reservas / anios) %>%
+  group_by(hotel) %>%
+  mutate(cuota = reservas_medias / sum(reservas_medias))
+
+g=ggplot(data = perfil_hotel, aes(x = mes, y = cuota, color = hotel, group = hotel)) +
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Perfil estacional de cada hotel",
+       subtitle = "Cuota mensual normalizada por los años disponibles de cada mes",
+       x = "Mes de llegada", y = "Peso del mes dentro del hotel", color = "Hotel") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+print(g)
+```
+
+```{r}
+#FPS P6 - ¿Cuándo concentrar la inversión publicitaria? Peso de las estaciones
+# en cada hotel:
+perfil_hotel %>%
+  mutate(estacion = case_when(
+    mes_num %in% c(6, 7, 8, 9) ~ "verano (junio-septiembre)",
+    mes_num %in% c(11, 12, 1, 2) ~ "invierno (noviembre-febrero)",
+    TRUE ~ "entretiempo (marzo-mayo y octubre)")) %>%
+  group_by(hotel, estacion) %>%
+  summarise(cuota = sum(cuota), .groups = "drop")
+```
+
+```{r}
+#FPS P6 - Comprobación sobre 2016, el único año completo del dataset, para
+# evitar el sesgo de los años parciales:
+x %>%
+  filter(format(dia, "%Y") == "2016") %>%
+  group_by(hotel, mes) %>%
+  summarise(reservas = n(), .groups = "drop_last") %>%
+  mutate(cuota = reservas / sum(reservas)) %>%
+  select(hotel, mes, reservas, cuota)
+```
+
+#### Respuesta
+
+Ojo con este gráfico: sin normalizar, julio y agosto parecen el pico de ambos
+hoteles porque tienen 3 años de datos (2015-2017) mientras el resto de meses
+tiene 2. Normalizando, y tomando **2016 como año completo**, la imagen cambia
+respecto al insight esperado:
+
+- **No hay un "pico masivo" estival en el resort**: sus meses fuertes son
+  abril-mayo y octubre (cuotas del 9,7 % al 10,7 %), y junio (7,4 %) y julio
+  (7,8 %) son sus meses flojos fuera del invierno. En junio-septiembre
+  concentra el 32,7 % de sus reservas, menos que el City (37,6 %).
+- El **City** sí muestra la doble onda descrita: primavera (junio 10,3 %) y
+  principios de otoño (septiembre-octubre, 10,1-11,1 %), con un valle relativo
+  en pleno verano y el valle profundo de enero (3,5 %). Su estacionalidad es
+  algo más marcada que la del resort (ratio máximo/mínimo de 3,1 frente a 2,3
+  en 2016).
+
+**Para las campañas:** permite concentrar la inversión de la ciudad en primavera
+y otoño, como sugiere el insight; pero el resort no debería esperar al verano:
+su demanda se adelanta a la primavera y a octubre, y su temporada baja
+(enero-febrero y noviembre) es proporcionalmente menos profunda.
+
+### P7. ¿Contratar con una compañía de viajes sale más caro o barato que hacerlo de forma directa?
+
+> **Gráfico recomendado:** gráfico de caja (*boxplot*) de la tarifa media diaria
+> (`adr`) agrupado por canal de distribución (`distribution_channel`) o segmento
+> de mercado (`market_segment`).
+> **Insight esperado:** la reserva directa no siempre es la más económica. Las
+> agencias tradicionales y turoperadores (*Offline TA/TO*) suelen negociar
+> tarifas medias por noche más bajas en paquetes integrados, mientras que la
+> venta directa o las agencias online (*Online TA*) aplican precios dinámicos
+> según ocupación.
+
+```{r}
+#FPS P7 - Distribución de la tarifa media diaria (ADR) según el canal de
+# distribución:
+g=ggplot(data = x, aes(x = distribution_channel, y = adr,
+                       fill = distribution_channel)) +
+  geom_boxplot(outliers = FALSE) +
+  coord_flip() +
+  theme_light() +
+  labs(title = "ADR según el canal de distribución",
+       x = "Canal de distribución", y = "Tarifa media diaria (€)", fill = "") +
+  scale_y_continuous(labels = scales::dollar_format(prefix = "€")) +
+  theme(legend.position = "none")
+print(g)
+
+x %>%
+  group_by(distribution_channel) %>%
+  summarise(reservas = n(), mediana_adr = median(adr), media_adr = mean(adr),
+            .groups = "drop") %>%
+  arrange(mediana_adr)
+```
+
+```{r}
+#FPS P7 - Lo mismo por segmento de mercado (agencias tradicionales, agencias
+# online, venta directa, grupos, etc.):
+g=ggplot(data = x, aes(x = reorder(market_segment, adr, FUN = median), y = adr,
+                       fill = market_segment)) +
+  geom_boxplot(outliers = FALSE) +
+  coord_flip() +
+  theme_light() +
+  labs(title = "ADR según el segmento de mercado",
+       x = "Segmento de mercado", y = "Tarifa media diaria (€)", fill = "") +
+  scale_y_continuous(labels = scales::dollar_format(prefix = "€")) +
+  theme(legend.position = "none")
+print(g)
+
+x %>%
+  group_by(market_segment) %>%
+  summarise(reservas = n(), mediana_adr = median(adr), media_adr = mean(adr),
+            .groups = "drop") %>%
+  arrange(mediana_adr)
+```
+
+#### Respuesta
+
+El insight se sostiene **parcialmente**:
+
+- Por canal: la venta corporativa es la más barata (mediana de ADR **65 €**),
+  mientras *TA/TO* (96 €) y *Direct* (99 €) son casi iguales y el *GDS*
+  (116 €) el más caro.
+- Por segmento (más informativo): las agencias y turoperadores tradicionales
+  (**Offline TA/TO**) pagan menos (mediana **86,5 €**; media 88,3 €) que la
+  venta directa (**107 €**) y que las agencias online (**110 €**). Los grupos
+  quedan en 70,5 € y el corporativo en 65 €.
+
+Es decir: **contratar "con agencia" no sale más caro**, y la venta directa no es
+la más barata, como anticipa el insight. Matiz: el canal agregado *TA/TO* (96 €)
+se parece al *Direct* porque mezcla agencias online (caras) y tradicionales
+(baratas). Y cuidado con la lectura causal: los segmentos difieren en tipo de
+hotel, régimen de comidas, temporada y tipo de habitación; esto es una
+comparación descriptiva, no un experimento.
+
+### P8. ¿Las reservas en la ciudad son muy mayoritariamente de fin de semana?
+
+> **Gráfico recomendado:** barras agrupadas o gráfico de dispersión comparando
+> el número de noches de fin de semana (`stays_in_weekend_nights`) frente a
+> noches entre semana (`stays_in_week_nights`) para cada tipo de hotel.
+> **Insight esperado:** falso mito. En el hotel urbano de Lisboa predominan las
+> estancias entre semana debido al peso del turismo de negocios y corporativo,
+> mientras que en el *resort* del Algarve el equilibrio o la estancia prolongada
+> es mayor.
+
+```{r}
+#FPS P8 - ¿Son de fin de semana las reservas urbanas? Resumen de noches de fin
+# de semana y entre semana por tipo de hotel:
+resumen_noches <- x %>%
+  group_by(hotel) %>%
+  summarise(reservas = n(),
+            media_fin_de_semana = mean(stays_in_weekend_nights),
+            media_entre_semana = mean(stays_in_week_nights),
+            pct_solo_entre_semana = mean(stays_in_weekend_nights == 0 &
+                                         stays_in_week_nights > 0),
+            pct_solo_fin_de_semana = mean(stays_in_weekend_nights > 0 &
+                                          stays_in_week_nights == 0),
+            pct_con_fin_de_semana = mean(stays_in_weekend_nights > 0),
+            .groups = "drop")
+resumen_noches
+```
+
+```{r}
+#FPS P8 - Comparación visual: media de noches por tipo de día y tipo de hotel:
+noches_largo <- x %>%
+  group_by(hotel) %>%
+  summarise(`Fin de semana` = mean(stays_in_weekend_nights),
+            `Entre semana` = mean(stays_in_week_nights), .groups = "drop") %>%
+  pivot_longer(-hotel, names_to = "tipo_dia", values_to = "noches")
+
+g=ggplot(data = noches_largo, aes(x = hotel, y = noches, fill = tipo_dia)) +
+  geom_col(position = "dodge") +
+  theme_light() +
+  labs(title = "Media de noches por tipo de día y tipo de hotel",
+       x = "Tipo de hotel", y = "Noches medias por reserva", fill = "") +
+  scale_y_continuous(labels = scales::comma)
+print(g)
+```
+
+#### Respuesta
+
+**Falso mito confirmado:** en el hotel urbano predominan las estancias **entre
+semana**.
+
+- City Hotel: media de **2,20 noches entre semana** frente a **0,80 de fin de
+  semana**; el **47,2 %** de sus reservas no incluye ninguna noche de fin de
+  semana (y solo un 5,8 % es exclusivamente de fin de semana).
+- Resort Hotel: estancias más largas (**3,17** entre semana + **1,21** de fin
+  de semana ≈ 4,4 noches por reserva, frente a 3,0 en la ciudad) y el **65,4 %**
+  incluye alguna noche de fin de semana.
+
+Encaja con un perfil de viaje urbano más corto y laborable, mientras que el
+resort del Algarve combina semanas enteras y escapadas que incluyen el fin de
+semana.
