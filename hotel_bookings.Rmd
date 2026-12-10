@@ -550,16 +550,18 @@ if (!exists("x")) {
   x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
          (x$adults + x$children + x$babies) > 0, ]
 }
-if (!"dia" %in% names(x)) {
-  x$dia <- as.Date(paste0(x$arrival_date_year, "-", x$arrival_date_month, "-",
-                          x$arrival_date_day_of_month), format = "%Y-%B-%d")
-}
 MESES_EN <- c("January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December")
 MESES_ES <- c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
               "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+# Reconstruimos la fecha de llegada de forma independiente del idioma (locale)
+# de la sesión: los meses del CSV están en inglés y '%B' solo los reconocería
+# en una sesión configurada en inglés. Convertimos el mes a número primero.
+x$dia <- as.Date(paste0(x$arrival_date_year, "-",
+                        match(as.character(x$arrival_date_month), MESES_EN), "-",
+                        x$arrival_date_day_of_month), format = "%Y-%m-%d")
 x$mes_num <- as.integer(format(x$dia, "%m"))
-x$mes <- factor(MESES_ES[match(x$arrival_date_month, MESES_EN)], levels = MESES_ES)
+x$mes <- factor(MESES_ES[x$mes_num], levels = MESES_ES)
 x$is_canceled <- as.factor(x$is_canceled)
 x$cancelada <- factor(ifelse(as.character(x$is_canceled) == "1",
                              "Cancelada", "No cancelada"),
@@ -734,7 +736,7 @@ con más venta directa y viaje vacacional planificado, cancela menos.
 # reserva (violín + diagrama de caja):
 g=ggplot(data = x, aes(x = cancelada, y = lead_time, fill = cancelada)) +
   geom_violin(alpha = 0.5) +
-  geom_boxplot(width = 0.1, outliers = FALSE) +
+  geom_boxplot(width = 0.1, outlier.shape = NA) +
   coord_flip() +
   theme_light() +
   labs(title = "Antelación de la reserva según su cancelación",
@@ -1117,7 +1119,7 @@ su demanda se adelanta a la primavera y a octubre, y su temporada baja
 # distribución:
 g=ggplot(data = x, aes(x = distribution_channel, y = adr,
                        fill = distribution_channel)) +
-  geom_boxplot(outliers = FALSE) +
+  geom_boxplot(outlier.shape = NA) +
   coord_flip() +
   theme_light() +
   labs(title = "ADR según el canal de distribución",
@@ -1138,7 +1140,7 @@ x %>%
 # online, venta directa, grupos, etc.):
 g=ggplot(data = x, aes(x = reorder(market_segment, adr, FUN = median), y = adr,
                        fill = market_segment)) +
-  geom_boxplot(outliers = FALSE) +
+  geom_boxplot(outlier.shape = NA) +
   coord_flip() +
   theme_light() +
   labs(title = "ADR según el segmento de mercado",
@@ -1200,13 +1202,20 @@ resumen_noches <- x %>%
 resumen_noches
 ```
 
-```{r}
-#FPS P8 - Comparación visual: media de noches por tipo de día y tipo de hotel:
-noches_largo <- x %>%
+```{r, fig.width=7, fig.height=4.5}
+#FPS P8 - Comparación visual: media de noches por tipo de día y tipo de hotel.
+# Construimos la tabla 'a mano' (sin pivot_longer) para que funcione en
+# cualquier versión de tidyverse:
+medias_noches <- x %>%
   group_by(hotel) %>%
-  summarise(`Fin de semana` = mean(stays_in_weekend_nights),
-            `Entre semana` = mean(stays_in_week_nights), .groups = "drop") %>%
-  pivot_longer(-hotel, names_to = "tipo_dia", values_to = "noches")
+  summarise(fin_de_semana = mean(stays_in_weekend_nights),
+            entre_semana = mean(stays_in_week_nights), .groups = "drop")
+noches_largo <- data.frame(
+  hotel = rep(medias_noches$hotel, times = 2),
+  tipo_dia = rep(c("Fin de semana", "Entre semana"), each = nrow(medias_noches)),
+  noches = c(medias_noches$fin_de_semana, medias_noches$entre_semana)
+)
+noches_largo   # debe tener 4 filas y 3 columnas
 
 g=ggplot(data = noches_largo, aes(x = hotel, y = noches, fill = tipo_dia)) +
   geom_col(position = "dodge") +
