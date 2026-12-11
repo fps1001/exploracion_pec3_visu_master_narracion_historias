@@ -22,30 +22,43 @@ knitr::opts_chunk$set(
 )
 ```
 
+Este documento recoge el script original en R (`hotel_bookings.R`)
+dividido en bloques de código (*chunks*) para poder ejecutar el análisis
+de forma interactiva en RStudio, **bloque a bloque**. El código R es el
+mismo del script original; solo se han traducido al castellano los
+comentarios y los textos de los gráficos, y se han añadido textos
+explicativos en markdown. El script original se conserva sin cambios en
+`hotel_bookings.R`.
 
-Este documento recoge el script original en R (`hotel_bookings.R`) dividido en bloques de código (*chunks*) para poder ejecutar el análisis de forma interactiva en RStudio, **bloque a bloque**. El código R es el mismo del script original; solo se han traducido al castellano los comentarios y los textos de los gráficos, y se han añadido textos explicativos en markdown. El script original se conserva sin cambios en `hotel_bookings.R`.
-
-Este mismo análisis está traducido a Python en el cuaderno `hotel_bookings.ipynb`.
+Este mismo análisis está traducido a Python en el cuaderno
+`hotel_bookings.ipynb`.
 
 **Cómo trabajar con este documento en RStudio:**
 
--   Ejecutar un bloque completo: botón **Run Current Chunk** (▶) del bloque o **Ctrl + Shift + Intro**.
+-   Ejecutar un bloque completo: botón **Run Current Chunk** (▶) del
+    bloque o **Ctrl + Shift + Intro**.
 -   Ejecutar una línea o la selección actual: **Ctrl + Intro**.
--   Con el formato *R Notebook* (`html_notebook`), la salida de cada bloque aparece de forma interactiva bajo el propio bloque.
+-   Con el formato *R Notebook* (`html_notebook`), la salida de cada
+    bloque aparece de forma interactiva bajo el propio bloque.
 -   **Knit** (Ctrl + Shift + K) genera el informe HTML completo.
 
-> **Requisitos:** [R](https://www.r-project.org/) + [RStudio](https://posit.co/downloads/) y los paquetes de R del tutorial:
+> **Requisitos:** [R](https://www.r-project.org/) +
+> [RStudio](https://posit.co/downloads/) y los paquetes de R del
+> tutorial:
 >
 > ``` r
 > install.packages(c("ggplot2", "ggstatsplot", "marimekko", "fitdistrplus",
 >                    "MASS", "survival", "tidyverse", "lubridate", "countrycode"))
 > ```
 >
-> **Enlaces de interés:** 1. RStudio: <https://posit.co/downloads/> 2. ggplot2: <https://ggplot2.tidyverse.org/> 3. Extensiones de ggplot2: <https://exts.ggplot2.tidyverse.org/gallery/>
+> **Enlaces de interés:** 1. RStudio: <https://posit.co/downloads/> 2.
+> ggplot2: <https://ggplot2.tidyverse.org/> 3. Extensiones de ggplot2:
+> <https://exts.ggplot2.tidyverse.org/gallery/>
 
 ## 1. Carga de librerías
 
-Cargamos los paquetes de R que utiliza el tutorial original. Si algún paquete no estuviera instalado:
+Cargamos los paquetes de R que utiliza el tutorial original. Si algún
+paquete no estuviera instalado:
 
 > `install.packages(c("ggplot2", "ggstatsplot", "marimekko", "fitdistrplus", "MASS", "survival", "tidyverse", "lubridate", "countrycode"))`
 
@@ -75,27 +88,53 @@ dim(x)
 
 ## 3. Los datos: descripción de las variables
 
-Los datos proceden del artículo de referencia incluido en el repositorio (`hotel_bookings_paper.pdf`):
+Los datos proceden del artículo de referencia incluido en el repositorio
+(`hotel_bookings_paper.pdf`):
 
-> Antonio, N., de Almeida, A. y Nunes, L. (2019). *Hotel booking demand datasets*. **Data in Brief** 22, 41–49. <https://doi.org/10.1016/j.dib.2018.11.126>
+> Antonio, N., de Almeida, A. y Nunes, L. (2019). *Hotel booking demand
+> datasets*. **Data in Brief** 22, 41–49.
+> <https://doi.org/10.1016/j.dib.2018.11.126>
 
 Puntos clave del artículo:
 
--   Se recogen reservas de dos hoteles de Portugal: **H1**, un *resort* de la región del Algarve (40.060 reservas), y **H2**, un hotel urbano de Lisboa (79.330 reservas). El CSV de este repositorio une ambos conjuntos y añade la columna `hotel`: 119.390 filas y 32 columnas.
--   Cada fila es una reserva hotelera, con llegada prevista entre el **1 de julio de 2015 y el 31 de agosto de 2017**, tanto si la estancia se produjo como si la reserva se acabó cancelando.
--   Los datos están **anonimizados**: se eliminó cualquier elemento de identificación del hotel o del cliente, y por eso los tipos de habitación, las agencias y las empresas aparecen como códigos.
--   Los valores se extrajeron de las bases de datos SQL del PMS (*Property Management System*) de cada hotel, con fecha de referencia **el día anterior a la llegada prevista**, para evitar fugas de información (*data leakage*) si se usan en modelos predictivos.
--   En `agent`, `company` y `country`, el valor `"NULL"` **no es un dato perdido**, sino "no aplicable" (por ejemplo, una reserva que no procede de ninguna agencia de viajes).
--   Advertencia del artículo: es habitual que el cliente modifique la reserva (personas, noches, tipo de habitación) en el check-in o durante la estancia, y que la nacionalidad no se conozca hasta el check-in. Por eso algunas variables tienen distribuciones distintas según la reserva se cancele o no, y conviene tenerlo en cuenta al analizar los datos.
+-   Se recogen reservas de dos hoteles de Portugal: **H1**, un *resort*
+    de la región del Algarve (40.060 reservas), y **H2**, un hotel
+    urbano de Lisboa (79.330 reservas). El CSV de este repositorio une
+    ambos conjuntos y añade la columna `hotel`: 119.390 filas y 32
+    columnas.
+-   Cada fila es una reserva hotelera, con llegada prevista entre el **1
+    de julio de 2015 y el 31 de agosto de 2017**, tanto si la estancia
+    se produjo como si la reserva se acabó cancelando.
+-   Los datos están **anonimizados**: se eliminó cualquier elemento de
+    identificación del hotel o del cliente, y por eso los tipos de
+    habitación, las agencias y las empresas aparecen como códigos.
+-   Los valores se extrajeron de las bases de datos SQL del PMS
+    (*Property Management System*) de cada hotel, con fecha de
+    referencia **el día anterior a la llegada prevista**, para evitar
+    fugas de información (*data leakage*) si se usan en modelos
+    predictivos.
+-   En `agent`, `company` y `country`, el valor `"NULL"` **no es un dato
+    perdido**, sino "no aplicable" (por ejemplo, una reserva que no
+    procede de ninguna agencia de viajes).
+-   Advertencia del artículo: es habitual que el cliente modifique la
+    reserva (personas, noches, tipo de habitación) en el check-in o
+    durante la estancia, y que la nacionalidad no se conozca hasta el
+    check-in. Por eso algunas variables tienen distribuciones distintas
+    según la reserva se cancele o no, y conviene tenerlo en cuenta al
+    analizar los datos.
 
 ### Diccionario de variables
 
-Las siguientes tablas describen el significado de las 32 columnas del CSV: las 31 variables del artículo de referencia, más la columna `hotel`, que identifica el hotel de cada reserva. Se trata de una traducción de la Tabla 1 del artículo, agrupada por temáticas para facilitar la lectura.
+Las siguientes tablas describen el significado de las 32 columnas del
+CSV: las 31 variables del artículo de referencia, más la columna
+`hotel`, que identifica el hotel de cada reserva. Se trata de una
+traducción de la Tabla 1 del artículo, agrupada por temáticas para
+facilitar la lectura.
 
 #### Reserva y estado de cancelación
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `hotel` | Categórica | Hotel de la reserva: 'Resort Hotel' (H1, un resort de la región del Algarve) o 'City Hotel' (H2, un hotel urbano de Lisboa). |
 | `is_canceled` | Categórica (0/1) | Indica si la reserva fue cancelada (1) o no (0). |
 | `lead_time` | Entera | Días transcurridos entre la fecha en que la reserva se introdujo en el PMS y la fecha de llegada. |
@@ -105,7 +144,7 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 #### Fechas de llegada
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `arrival_date_year` | Entera | Año de la fecha de llegada. |
 | `arrival_date_month` | Categórica | Mes de la fecha de llegada (12 categorías: 'January' a 'December'). |
 | `arrival_date_week_number` | Entera | Número de semana de la fecha de llegada. |
@@ -114,7 +153,7 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 #### Estancia y ocupación
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `stays_in_weekend_nights` | Entera | Noches de fin de semana (sábado o domingo) que el huésped se alojó o reservó alojarse en el hotel. |
 | `stays_in_week_nights` | Entera | Noches entre semana (de lunes a viernes) que el huésped se alojó o reservó alojarse en el hotel. |
 | `adults` | Entera | Número de adultos de la reserva. |
@@ -126,7 +165,7 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 #### Comidas, mercado y contrato
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `meal` | Categórica | Tipo de comida reservada, según los paquetes estándar del sector: Undefined/SC — sin paquete de comidas; BB — desayuno (Bed & Breakfast); HB — media pensión (desayuno y otra comida, normalmente cena); FB — pensión completa (desayuno, comida y cena). |
 | `market_segment` | Categórica | Segmento de mercado de la reserva; 'TA' significa agencias de viajes (Travel Agents) y 'TO' turoperadores (Tour Operators). |
 | `distribution_channel` | Categórica | Canal de distribución de la reserva; 'TA' significa agencias de viajes y 'TO' turoperadores. |
@@ -137,7 +176,7 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 #### Cliente
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `country` | Categórica | País de origen del huésped, en formato ISO 3166-3:2013 (código alfa-3, p. ej. 'PRT'). |
 | `is_repeated_guest` | Categórica (0/1) | Indica si la reserva corresponde a un cliente repetido (1) o no (0). |
 | `previous_cancellations` | Entera | Número de reservas anteriores del mismo cliente que fueron canceladas antes de la reserva actual (0 si no hay perfil de cliente asociado). |
@@ -149,7 +188,7 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 #### Precio y solicitudes especiales
 
 | Variable | Tipo | Descripción |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | `adr` | Numérica | Tarifa media diaria (Average Daily Rate): suma de todas las transacciones de alojamiento dividida por el número total de noches de estancia. |
 | `required_car_parking_spaces` | Entera | Número de plazas de aparcamiento requeridas por el cliente. |
 | `total_of_special_requests` | Entera | Número de peticiones especiales del cliente (p. ej., dos camas individuales o una planta alta). |
@@ -161,12 +200,14 @@ Las siguientes tablas describen el significado de las 32 columnas del CSV: las 3
 summary(x)
 ```
 
-Se observan algunos valores inesperados (¿valores atípicos?) en varias variables. Por ejemplo:
+Se observan algunos valores inesperados (¿valores atípicos?) en varias
+variables. Por ejemplo:
 
 1.  un máximo de 55 en `adults`;
 2.  un máximo de 10 en `children` (además de valores ausentes);
 3.  un máximo de 10 en `babies`;
-4.  valores negativos en la tarifa media diaria (`adr`) o valores muy altos.
+4.  valores negativos en la tarifa media diaria (`adr`) o valores muy
+    altos.
 
 ```{r}
 # Visualizamos el histograma de la variable 'adults' con ggplot2:
@@ -251,9 +292,13 @@ x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
 
 ### Estimación visual de la distribución
 
-¿Cuáles son las distribuciones candidatas más próximas para modelar el ADR? Con `descdist()` de *fitdistrplus* dibujamos el gráfico de Cullen y Frey: una nube *bootstrap* de pares (sesgo, curtosis) junto con las curvas teóricas de algunas distribuciones candidatas.
+¿Cuáles son las distribuciones candidatas más próximas para modelar el
+ADR? Con `descdist()` de *fitdistrplus* dibujamos el gráfico de Cullen y
+Frey: una nube *bootstrap* de pares (sesgo, curtosis) junto con las
+curvas teóricas de algunas distribuciones candidatas.
 
-> La celda puede tardar unos segundos (1.000 réplicas *bootstrap*, como en `descdist(x$adr, boot = 1000)`).
+> La celda puede tardar unos segundos (1.000 réplicas *bootstrap*, como
+> en `descdist(x$adr, boot = 1000)`).
 
 ```{r}
 # Estimamos visualmente los parámetros de la distribución: ¿cuáles son los
@@ -317,9 +362,12 @@ g=ggbetweenstats(data = x, x = hotel, y = adr, type="nonparametric")
 print(g)
 ```
 
-Nos centramos ahora en los orígenes turísticos de alto volumen (países con al menos 1.000 reservas).
+Nos centramos ahora en los orígenes turísticos de alto volumen (países
+con al menos 1.000 reservas).
 
-> **Notas:** - En el original se emplea `xx` como subconjunto de `x`, aunque este nombre no es recomendable. - Algunos países no se reconocen correctamente.
+> **Notas:** - En el original se emplea `xx` como subconjunto de `x`,
+> aunque este nombre no es recomendable. - Algunos países no se
+> reconocen correctamente.
 
 ```{r}
 # Traducimos los códigos ISO3 a nombres de país con countrycode():
@@ -376,7 +424,10 @@ print(g)
 
 ### Gráficos Marimekko
 
-El paquete `marimekko` de R incorpora `geom_marimekko()`, que recibe una fórmula `~ a | b`: la anchura de cada columna es proporcional a la frecuencia de `a` y, dentro de cada columna, los segmentos reflejan la proporción de `b`.
+El paquete `marimekko` de R incorpora `geom_marimekko()`, que recibe una
+fórmula `~ a | b`: la anchura de cada columna es proporcional a la
+frecuencia de `a` y, dentro de cada columna, los segmentos reflejan la
+proporción de `b`.
 
 ```{r}
 # ¿Están relacionadas las cancelaciones y el tipo de hotel?
@@ -391,7 +442,9 @@ g=ggplot(data = x) +
 print(g)
 ```
 
-¿Qué otro tipo de gráfico podría utilizarse para representar estos datos? Como alternativa, un gráfico de barras apiladas al 100 % muestra los porcentajes con claridad.
+¿Qué otro tipo de gráfico podría utilizarse para representar estos
+datos? Como alternativa, un gráfico de barras apiladas al 100 % muestra
+los porcentajes con claridad.
 
 ```{r}
 # Alternativa: gráfico de barras apiladas al 100 % (position = "fill"):
@@ -525,31 +578,35 @@ Otras variaciones posibles:
 
 ------------------------------------------------------------------------
 
-**Nota final:** el alumnado debería explorar la adición de datos demográficos o económicos para completar sus propias historias. Los artículos de referencia sobre el diseño del flujo de trabajo principal se encuentran en: <https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192>
+**Nota final:** el alumnado debería explorar la adición de datos
+demográficos o económicos para completar sus propias historias. Los
+artículos de referencia sobre el diseño del flujo de trabajo principal
+se encuentran en:
+<https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10891192>
 
----
+------------------------------------------------------------------------
 
 ## 8. Preguntas (#FPS)
 
-Este apartado recoge preguntas de análisis sobre el conjunto de datos, con
-bloques de código para visualizarlas y apartados de respuesta basados en lo que
-muestran los datos. **Todos los bloques empiezan por un comentario `#FPS`**
-(localizable con la búsqueda del editor). Los bloques asumen que se ha ejecutado
-el bloque de preparación siguiente (y, para los gráficos, la carga de librerías
-de la sección 1).
+Este apartado recoge preguntas de análisis sobre el conjunto de datos,
+con bloques de código para visualizarlas y apartados de respuesta
+basados en lo que muestran los datos. **Todos los bloques empiezan por
+un comentario `#FPS`** (localizable con la búsqueda del editor). Los
+bloques asumen que se ha ejecutado el bloque de preparación siguiente
+(y, para los gráficos, la carga de librerías de la sección 1).
 
 ```{r}
 #FPS Preparación: si no se han ejecutado los bloques anteriores, recargamos y
 # limpiamos los datos; en cualquier caso dejamos listas las variables que usan
 # los bloques de preguntas.
-if (!exists("x")) {
-  x <- read.csv("hotel_bookings.csv", stringsAsFactors = TRUE)
-  x[is.na(x$children), 'children'] <- 0
-  x <- x[x$adults < 5 & x$children < 5 & x$babies < 5, ]
-  x <- x[x$adr > 0 & x$adr < 1000, ]
-  x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
-         (x$adults + x$children + x$babies) > 0, ]
-}
+#if (!exists("x")) {
+#  x <- read.csv("hotel_bookings.csv", stringsAsFactors = TRUE)
+#  x[is.na(x$children), 'children'] <- 0
+#  x <- x[x$adults < 5 & x$children < 5 & x$babies < 5, ]
+#  x <- x[x$adr > 0 & x$adr < 1000, ]
+#  x <- x[(x$stays_in_week_nights + x$stays_in_weekend_nights) > 0 &
+#         (x$adults + x$children + x$babies) > 0, ]
+#}
 MESES_EN <- c("January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December")
 MESES_ES <- c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -572,14 +629,13 @@ x$cancelada01 <- as.numeric(as.character(x$is_canceled))
 ### P1. ¿Por qué el porcentaje de cancelación es más alto en la ciudad?
 
 > **Gráfico recomendado:** gráfico de barras apiladas al 100 % o barras
-> agrupadas.
-> **Variables a cruzar:** `hotel` vs. cancelación (`is_canceled`), desglosado
-> por `market_segment` o `deposit_type`.
-> **Insight esperado:** las cancelaciones en el hotel urbano suelen ser mayores
-> porque concentra una elevada proporción de reservas de tipo *Online TA* y
-> reservas sin depósito (*No Deposit*), donde el cliente no asume una
-> penalización económica por cancelar. En el *resort*, el viaje vacacional
-> implica una mayor planificación previa.
+> agrupadas. **Variables a cruzar:** `hotel` vs. cancelación
+> (`is_canceled`), desglosado por `market_segment` o `deposit_type`.
+> **Insight esperado:** las cancelaciones en el hotel urbano suelen ser
+> mayores porque concentra una elevada proporción de reservas de tipo
+> *Online TA* y reservas sin depósito (*No Deposit*), donde el cliente
+> no asume una penalización económica por cancelar. En el *resort*, el
+> viaje vacacional implica una mayor planificación previa.
 
 ```{r}
 #FPS P1 - Premisa: ¿se cancela más en el hotel urbano? Tabla y barras apiladas
@@ -693,43 +749,46 @@ data.frame(
 
 #### Respuesta
 
-La premisa es cierta: el **City Hotel cancela un 42,2 %** de sus reservas frente
-al **28,1 %** del *Resort Hotel* (una brecha de 14,1 puntos). Pero el insight
-esperado **solo se sostiene en parte**:
+La premisa es cierta: el **City Hotel cancela un 42,2 %** de sus
+reservas frente al **28,1 %** del *Resort Hotel* (una brecha de 14,1
+puntos). Pero el insight esperado **solo se sostiene en parte**:
 
-- *Online TA* pesa algo más en la ciudad (49,4 % frente a 44,6 %), pero ese
-  segmento cancela prácticamente igual en ambos hoteles (37,6 % frente a
-  35,6 %): no explica la brecha.
-- El argumento del depósito queda **invertido**: las reservas *sin depósito*
-  (*No Deposit*) son mayoría en el **resort** (95,3 %), no en la ciudad
-  (83,5 %). Y el depósito no reembolsable (*Non Refund*), que en teoría
-  desincentiva la cancelación, **cancela un 99,8 %** en la ciudad y un 96,0 %
-  en el resort: en estos datos convive con la cancelación (probablemente se
-  asigna cuando el hotel aplica la penalización), no la evita.
-- La descomposición muestra que la **composición** explica una parte de la
-  brecha: si el City tuviera la mezcla de segmentos del Resort cancelaría un
-  **39,1 %** (unos 3 pp de los 14,1) y, con su mezcla de depósitos, un
-  **34,0 %** (unos 8 pp). El peso del bloque *Non Refund* en la ciudad (16,5 %
-  frente a 4,4 %) es el factor de composición más importante.
-- El resto procede de **tasas internas más altas** en la ciudad dentro del mismo
-  segmento: *Groups* cancela un 69,5 % en la ciudad frente a 43,0 % en el
-  resort, y *Offline TA/TO* un 43,3 % frente a 15,2 %.
+-   *Online TA* pesa algo más en la ciudad (49,4 % frente a 44,6 %),
+    pero ese segmento cancela prácticamente igual en ambos hoteles (37,6
+    % frente a 35,6 %): no explica la brecha.
+-   El argumento del depósito queda **invertido**: las reservas *sin
+    depósito* (*No Deposit*) son mayoría en el **resort** (95,3 %), no
+    en la ciudad (83,5 %). Y el depósito no reembolsable (*Non Refund*),
+    que en teoría desincentiva la cancelación, **cancela un 99,8 %** en
+    la ciudad y un 96,0 % en el resort: en estos datos convive con la
+    cancelación (probablemente se asigna cuando el hotel aplica la
+    penalización), no la evita.
+-   La descomposición muestra que la **composición** explica una parte
+    de la brecha: si el City tuviera la mezcla de segmentos del Resort
+    cancelaría un **39,1 %** (unos 3 pp de los 14,1) y, con su mezcla de
+    depósitos, un **34,0 %** (unos 8 pp). El peso del bloque *Non
+    Refund* en la ciudad (16,5 % frente a 4,4 %) es el factor de
+    composición más importante.
+-   El resto procede de **tasas internas más altas** en la ciudad dentro
+    del mismo segmento: *Groups* cancela un 69,5 % en la ciudad frente a
+    43,0 % en el resort, y *Offline TA/TO* un 43,3 % frente a 15,2 %.
 
-**Conclusión:** la ciudad no cancela "porque no haya penalización", sino porque
-concentra reservas de grupos y de operadores con gran antelación (ver P2) y un
-bloque *Non Refund* que en estos datos convive con la cancelación; el resort,
-con más venta directa y viaje vacacional planificado, cancela menos.
+**Conclusión:** la ciudad no cancela "porque no haya penalización", sino
+porque concentra reservas de grupos y de operadores con gran antelación
+(ver P2) y un bloque *Non Refund* que en estos datos convive con la
+cancelación; el resort, con más venta directa y viaje vacacional
+planificado, cancela menos.
 
 ### P2. ¿Cuánto más pronto se reserva un hotel (LeadTime), es menos probable que se cancele?
 
-> **Gráfico recomendado:** diagrama de caja (*boxplot*) o violín de `lead_time`
-> según el estado de cancelación, o barras agrupadas por tramos de antelación
-> (< 30 días, 31-90 días, > 90 días).
-> **Insight esperado:** ocurre lo contrario a la creencia popular: a mayor
+> **Gráfico recomendado:** diagrama de caja (*boxplot*) o violín de
+> `lead_time` según el estado de cancelación, o barras agrupadas por
+> tramos de antelación (\< 30 días, 31-90 días, \> 90 días). **Insight
+> esperado:** ocurre lo contrario a la creencia popular: a mayor
 > antelación en la reserva (`lead_time` elevado), mayor es la tasa de
-> cancelación. Las reservas realizadas con meses de antelación sufren más
-> imprevistos y cambios de planes, mientras que las reservas de "última hora"
-> prácticamente no se cancelan.
+> cancelación. Las reservas realizadas con meses de antelación sufren
+> más imprevistos y cambios de planes, mientras que las reservas de
+> "última hora" prácticamente no se cancelan.
 
 ```{r}
 #FPS P2 - Distribución de la antelación ('lead_time') según el estado de la
@@ -772,29 +831,32 @@ print(g)
 
 #### Respuesta
 
-**Confirmado, y con fuerza: ocurre lo contrario de la creencia popular.** Las
-reservas que se cancelaron se hicieron, de mediana, **113 días** antes de la
-llegada frente a **47 días** de las que no se cancelaron (medias: 145,2 frente
-a 81,0). La tasa de cancelación crece de forma monótona con la antelación:
+**Confirmado, y con fuerza: ocurre lo contrario de la creencia
+popular.** Las reservas que se cancelaron se hicieron, de mediana, **113
+días** antes de la llegada frente a **47 días** de las que no se
+cancelaron (medias: 145,2 frente a 81,0). La tasa de cancelación crece
+de forma monótona con la antelación:
 
-- menos de 30 días: **18,9 %** (las reservas de última hora casi no se
-  cancelan);
-- 31-90 días: **37,9 %**;
-- 91-180 días: **44,9 %**;
-- más de 180 días: **57,2 %** (64,2 % en el City y 41,7 % en el Resort).
+-   menos de 30 días: **18,9 %** (las reservas de última hora casi no se
+    cancelan);
+-   31-90 días: **37,9 %**;
+-   91-180 días: **44,9 %**;
+-   más de 180 días: **57,2 %** (64,2 % en el City y 41,7 % en el
+    Resort).
 
-Reservar con muchos meses de margen deja tiempo a imprevistos y cambios de
-planes, y además concentra las reservas de grupos y turoperadores (ver P1 y P3).
+Reservar con muchos meses de margen deja tiempo a imprevistos y cambios
+de planes, y además concentra las reservas de grupos y turoperadores
+(ver P1 y P3).
 
 ### P3. ¿La distancia del país de origen es proporcional a la tasa de cancelación?
 
-> **Gráfico recomendado:** mapa de coropletas (o barras horizontales con el top
-> 10-15 de países de origen `country`) coloreado por la tasa media de
-> cancelación.
-> **Insight esperado:** los mercados de larga distancia (EE. UU., Asia) suelen
-> presentar menor tasa de cancelación porque la reserva del hotel va ligada a
-> vuelos no reembolsables de alto coste, a diferencia del mercado doméstico
-> (Portugal) o de proximidad (España / Reino Unido).
+> **Gráfico recomendado:** mapa de coropletas (o barras horizontales con
+> el top 10-15 de países de origen `country`) coloreado por la tasa
+> media de cancelación. **Insight esperado:** los mercados de larga
+> distancia (EE. UU., Asia) suelen presentar menor tasa de cancelación
+> porque la reserva del hotel va ligada a vuelos no reembolsables de
+> alto coste, a diferencia del mercado doméstico (Portugal) o de
+> proximidad (España / Reino Unido).
 
 ```{r}
 #FPS P3 - Tasa de cancelación por país de origen (países con al menos 1.000
@@ -872,30 +934,31 @@ x %>%
 La relación **no es proporcional ni monótona**. Agrupando los países por
 distancia:
 
-- Portugal (nacional): **58,1 %**, con diferencia la tasa más alta;
-- Europa de proximidad: **22,3 %**;
-- Larga distancia (resto del mundo): **31,9 %**.
+-   Portugal (nacional): **58,1 %**, con diferencia la tasa más alta;
+-   Europa de proximidad: **22,3 %**;
+-   Larga distancia (resto del mundo): **31,9 %**.
 
-El mercado de larga distancia **no cancela menos que el europeo** (31,9 %
-frente a 22,3 %), aunque sí mucho menos que el doméstico. Entre los países con
-más de 1.000 reservas destacan PRT (58,1 %), BRA (37,5 %), ITA (35,5 %), ESP
-(25,6 %), USA (24,0 %), GBR (20,3 %), FRA (18,7 %) y DEU (16,8 %): el dato de
-EE. UU. se parece al europeo medio, mientras que Brasil cancela mucho.
+El mercado de larga distancia **no cancela menos que el europeo** (31,9
+% frente a 22,3 %), aunque sí mucho menos que el doméstico. Entre los
+países con más de 1.000 reservas destacan PRT (58,1 %), BRA (37,5 %),
+ITA (35,5 %), ESP (25,6 %), USA (24,0 %), GBR (20,3 %), FRA (18,7 %) y
+DEU (16,8 %): el dato de EE. UU. se parece al europeo medio, mientras
+que Brasil cancela mucho.
 
 La clave no es la distancia, sino el **tipo de demanda**: las reservas
-portuguesas tienen más antelación media (118 frente a 96 días) y una mezcla muy
-distinta (un 29,2 % son *Groups* frente al 8,3 % del resto, y solo un 24,9 %
-*Online TA* frente al 63,1 %). El país actúa como proxy del segmento de
-cliente, no de los kilómetros.
+portuguesas tienen más antelación media (118 frente a 96 días) y una
+mezcla muy distinta (un 29,2 % son *Groups* frente al 8,3 % del resto, y
+solo un 24,9 % *Online TA* frente al 63,1 %). El país actúa como proxy
+del segmento de cliente, no de los kilómetros.
 
 ### P4. ¿Qué época del año tiene menos reservas o más cancelaciones? (Vacaciones del personal)
 
 > **Gráfico recomendado:** barras o líneas agrupadas por mes de llegada
-> (`arrival_date_month`) representando el volumen total de reservas frente a la
-> tasa de cancelación.
-> **Insight esperado:** los meses de invierno (noviembre a febrero) muestran el
-> valle de ocupación más pronunciado (especialmente en el *resort*), marcando la
-> ventana operativa idónea para programar mantenimiento y las vacaciones de la
+> (`arrival_date_month`) representando el volumen total de reservas
+> frente a la tasa de cancelación. **Insight esperado:** los meses de
+> invierno (noviembre a febrero) muestran el valle de ocupación más
+> pronunciado (especialmente en el *resort*), marcando la ventana
+> operativa idónea para programar mantenimiento y las vacaciones de la
 > plantilla.
 
 ```{r}
@@ -945,26 +1008,29 @@ print(g)
 
 #### Respuesta
 
-- **Menos reservas:** el valle de invierno (noviembre-febrero), con **enero**
-  como mes más flojo en ambos hoteles. Sin normalizar, julio y agosto parecen
-  los meses altos porque tienen datos de 3 años; corregido el sesgo, los meses
-  fuertes son primavera y principios de otoño.
-- **Más cancelaciones:** no en invierno, sino en **primavera** (abril 41,1 %,
-  junio 41,8 %, mayo 40,1 %). Enero (31,0 %) y noviembre (31,8 %) son los meses
-  con menos cancelaciones.
-- El City cancela más todos los meses (entre 37 % y 47 %) que el Resort (entre
-  15 % y 34 %), con mínimos del Resort en enero (15,0 %).
+-   **Menos reservas:** el valle de invierno (noviembre-febrero), con
+    **enero** como mes más flojo en ambos hoteles. Sin normalizar, julio
+    y agosto parecen los meses altos porque tienen datos de 3 años;
+    corregido el sesgo, los meses fuertes son primavera y principios de
+    otoño.
+-   **Más cancelaciones:** no en invierno, sino en **primavera** (abril
+    41,1 %, junio 41,8 %, mayo 40,1 %). Enero (31,0 %) y noviembre (31,8
+    %) son los meses con menos cancelaciones.
+-   El City cancela más todos los meses (entre 37 % y 47 %) que el
+    Resort (entre 15 % y 34 %), con mínimos del Resort en enero (15,0
+    %).
 
-**Ventana para las vacaciones del personal:** diciembre-febrero coincide con el
-valle de ocupación y con el mínimo de cancelaciones (menos carga de gestión).
-La primavera es, en cambio, la temporada de mayor conflictividad de reservas.
+**Ventana para las vacaciones del personal:** diciembre-febrero coincide
+con el valle de ocupación y con el mínimo de cancelaciones (menos carga
+de gestión). La primavera es, en cambio, la temporada de mayor
+conflictividad de reservas.
 
 ### P5. Serie temporal: tendencia general de ventas (aumento/descenso)
 
-> **Gráfico recomendado:** gráfico de líneas de serie temporal agregando el
-> número de reservas por semana (`arrival_date_week_number`) o mes.
-> **Insight esperado:** el volumen de reservas muestra una tendencia global
-> creciente entre 2015 y 2016, estabilizándose en 2017.
+> **Gráfico recomendado:** gráfico de líneas de serie temporal agregando
+> el número de reservas por semana (`arrival_date_week_number`) o mes.
+> **Insight esperado:** el volumen de reservas muestra una tendencia
+> global creciente entre 2015 y 2016, estabilizándose en 2017.
 
 ```{r}
 #FPS P5 - Tendencia general de reservas: serie temporal del volumen mensual.
@@ -1008,26 +1074,28 @@ cat("Crecimiento enero-agosto de 2016 a 2017:",
 
 #### Respuesta
 
-La tendencia es **creciente, pero se modera** (se acerca a la estabilización del
-insight esperado), siempre dentro de una estacionalidad marcada con valles de
-invierno:
+La tendencia es **creciente, pero se modera** (se acerca a la
+estabilización del insight esperado), siempre dentro de una
+estacionalidad marcada con valles de invierno:
 
-- julio-diciembre de 2015 (21.407 reservas) → mismo periodo de 2016 (29.092):
-  **+35,9 %**;
-- enero-agosto de 2016 (36.197) → mismo periodo de 2017 (40.221): **+11,1 %**.
+-   julio-diciembre de 2015 (21.407 reservas) → mismo periodo de 2016
+    (29.092): **+35,9 %**;
+-   enero-agosto de 2016 (36.197) → mismo periodo de 2017 (40.221):
+    **+11,1 %**.
 
 **Aviso metodológico:** 2015 solo incluye julio-diciembre y 2017 solo
-enero-agosto; no hay que comparar los totales anuales sin ajustar por esto.
+enero-agosto; no hay que comparar los totales anuales sin ajustar por
+esto.
 
 ### P6. Serie temporal: preferencia estacional entre Resort y Ciudad (campañas publicitarias)
 
-> **Gráfico recomendado:** gráfico de líneas doble (superpuestas) comparando en
-> el mismo eje la evolución semanal/mensual del *City Hotel* frente al *Resort
-> Hotel*.
-> **Insight esperado:** el *Resort Hotel* sufre un pico estacional masivo
-> concentrado entre junio y septiembre, mientras que el *City Hotel* mantiene
-> una demanda mucho más constante a lo largo del año con picos en primavera y
-> otoño. Esto justifica concentrar la inversión publicitaria del *resort* en
+> **Gráfico recomendado:** gráfico de líneas doble (superpuestas)
+> comparando en el mismo eje la evolución semanal/mensual del *City
+> Hotel* frente al *Resort Hotel*. **Insight esperado:** el *Resort
+> Hotel* sufre un pico estacional masivo concentrado entre junio y
+> septiembre, mientras que el *City Hotel* mantiene una demanda mucho
+> más constante a lo largo del año con picos en primavera y otoño. Esto
+> justifica concentrar la inversión publicitaria del *resort* en
 > primavera y la del hotel urbano en otoño/invierno.
 
 ```{r}
@@ -1083,36 +1151,38 @@ x %>%
 
 #### Respuesta
 
-Ojo con este gráfico: sin normalizar, julio y agosto parecen el pico de ambos
-hoteles porque tienen 3 años de datos (2015-2017) mientras el resto de meses
-tiene 2. Normalizando, y tomando **2016 como año completo**, la imagen cambia
-respecto al insight esperado:
+Ojo con este gráfico: sin normalizar, julio y agosto parecen el pico de
+ambos hoteles porque tienen 3 años de datos (2015-2017) mientras el
+resto de meses tiene 2. Normalizando, y tomando **2016 como año
+completo**, la imagen cambia respecto al insight esperado:
 
-- **No hay un "pico masivo" estival en el resort**: sus meses fuertes son
-  abril-mayo y octubre (cuotas del 9,7 % al 10,7 %), y junio (7,4 %) y julio
-  (7,8 %) son sus meses flojos fuera del invierno. En junio-septiembre
-  concentra el 32,7 % de sus reservas, menos que el City (37,6 %).
-- El **City** sí muestra la doble onda descrita: primavera (junio 10,3 %) y
-  principios de otoño (septiembre-octubre, 10,1-11,1 %), con un valle relativo
-  en pleno verano y el valle profundo de enero (3,5 %). Su estacionalidad es
-  algo más marcada que la del resort (ratio máximo/mínimo de 3,1 frente a 2,3
-  en 2016).
+-   **No hay un "pico masivo" estival en el resort**: sus meses fuertes
+    son abril-mayo y octubre (cuotas del 9,7 % al 10,7 %), y junio (7,4
+    %) y julio (7,8 %) son sus meses flojos fuera del invierno. En
+    junio-septiembre concentra el 32,7 % de sus reservas, menos que el
+    City (37,6 %).
+-   El **City** sí muestra la doble onda descrita: primavera (junio 10,3
+    %) y principios de otoño (septiembre-octubre, 10,1-11,1 %), con un
+    valle relativo en pleno verano y el valle profundo de enero (3,5 %).
+    Su estacionalidad es algo más marcada que la del resort (ratio
+    máximo/mínimo de 3,1 frente a 2,3 en 2016).
 
-**Para las campañas:** permite concentrar la inversión de la ciudad en primavera
-y otoño, como sugiere el insight; pero el resort no debería esperar al verano:
-su demanda se adelanta a la primavera y a octubre, y su temporada baja
-(enero-febrero y noviembre) es proporcionalmente menos profunda.
+**Para las campañas:** permite concentrar la inversión de la ciudad en
+primavera y otoño, como sugiere el insight; pero el resort no debería
+esperar al verano: su demanda se adelanta a la primavera y a octubre, y
+su temporada baja (enero-febrero y noviembre) es proporcionalmente menos
+profunda.
 
 ### P7. ¿Contratar con una compañía de viajes sale más caro o barato que hacerlo de forma directa?
 
-> **Gráfico recomendado:** gráfico de caja (*boxplot*) de la tarifa media diaria
-> (`adr`) agrupado por canal de distribución (`distribution_channel`) o segmento
-> de mercado (`market_segment`).
-> **Insight esperado:** la reserva directa no siempre es la más económica. Las
-> agencias tradicionales y turoperadores (*Offline TA/TO*) suelen negociar
-> tarifas medias por noche más bajas en paquetes integrados, mientras que la
-> venta directa o las agencias online (*Online TA*) aplican precios dinámicos
-> según ocupación.
+> **Gráfico recomendado:** gráfico de caja (*boxplot*) de la tarifa
+> media diaria (`adr`) agrupado por canal de distribución
+> (`distribution_channel`) o segmento de mercado (`market_segment`).
+> **Insight esperado:** la reserva directa no siempre es la más
+> económica. Las agencias tradicionales y turoperadores (*Offline
+> TA/TO*) suelen negociar tarifas medias por noche más bajas en paquetes
+> integrados, mientras que la venta directa o las agencias online
+> (*Online TA*) aplican precios dinámicos según ocupación.
 
 ```{r}
 #FPS P7 - Distribución de la tarifa media diaria (ADR) según el canal de
@@ -1160,30 +1230,33 @@ x %>%
 
 El insight se sostiene **parcialmente**:
 
-- Por canal: la venta corporativa es la más barata (mediana de ADR **65 €**),
-  mientras *TA/TO* (96 €) y *Direct* (99 €) son casi iguales y el *GDS*
-  (116 €) el más caro.
-- Por segmento (más informativo): las agencias y turoperadores tradicionales
-  (**Offline TA/TO**) pagan menos (mediana **86,5 €**; media 88,3 €) que la
-  venta directa (**107 €**) y que las agencias online (**110 €**). Los grupos
-  quedan en 70,5 € y el corporativo en 65 €.
+-   Por canal: la venta corporativa es la más barata (mediana de ADR
+    **65 €**), mientras *TA/TO* (96 €) y *Direct* (99 €) son casi
+    iguales y el *GDS* (116 €) el más caro.
+-   Por segmento (más informativo): las agencias y turoperadores
+    tradicionales (**Offline TA/TO**) pagan menos (mediana **86,5 €**;
+    media 88,3 €) que la venta directa (**107 €**) y que las agencias
+    online (**110 €**). Los grupos quedan en 70,5 € y el corporativo en
+    65 €.
 
-Es decir: **contratar "con agencia" no sale más caro**, y la venta directa no es
-la más barata, como anticipa el insight. Matiz: el canal agregado *TA/TO* (96 €)
-se parece al *Direct* porque mezcla agencias online (caras) y tradicionales
-(baratas). Y cuidado con la lectura causal: los segmentos difieren en tipo de
-hotel, régimen de comidas, temporada y tipo de habitación; esto es una
-comparación descriptiva, no un experimento.
+Es decir: **contratar "con agencia" no sale más caro**, y la venta
+directa no es la más barata, como anticipa el insight. Matiz: el canal
+agregado *TA/TO* (96 €) se parece al *Direct* porque mezcla agencias
+online (caras) y tradicionales (baratas). Y cuidado con la lectura
+causal: los segmentos difieren en tipo de hotel, régimen de comidas,
+temporada y tipo de habitación; esto es una comparación descriptiva, no
+un experimento.
 
 ### P8. ¿Las reservas en la ciudad son muy mayoritariamente de fin de semana?
 
-> **Gráfico recomendado:** barras agrupadas o gráfico de dispersión comparando
-> el número de noches de fin de semana (`stays_in_weekend_nights`) frente a
-> noches entre semana (`stays_in_week_nights`) para cada tipo de hotel.
-> **Insight esperado:** falso mito. En el hotel urbano de Lisboa predominan las
-> estancias entre semana debido al peso del turismo de negocios y corporativo,
-> mientras que en el *resort* del Algarve el equilibrio o la estancia prolongada
-> es mayor.
+> **Gráfico recomendado:** barras agrupadas o gráfico de dispersión
+> comparando el número de noches de fin de semana
+> (`stays_in_weekend_nights`) frente a noches entre semana
+> (`stays_in_week_nights`) para cada tipo de hotel. **Insight
+> esperado:** falso mito. En el hotel urbano de Lisboa predominan las
+> estancias entre semana debido al peso del turismo de negocios y
+> corporativo, mientras que en el *resort* del Algarve el equilibrio o
+> la estancia prolongada es mayor.
 
 ```{r}
 #FPS P8 - ¿Son de fin de semana las reservas urbanas? Resumen de noches de fin
@@ -1228,16 +1301,17 @@ print(g)
 
 #### Respuesta
 
-**Falso mito confirmado:** en el hotel urbano predominan las estancias **entre
-semana**.
+**Falso mito confirmado:** en el hotel urbano predominan las estancias
+**entre semana**.
 
-- City Hotel: media de **2,20 noches entre semana** frente a **0,80 de fin de
-  semana**; el **47,2 %** de sus reservas no incluye ninguna noche de fin de
-  semana (y solo un 5,8 % es exclusivamente de fin de semana).
-- Resort Hotel: estancias más largas (**3,17** entre semana + **1,21** de fin
-  de semana ≈ 4,4 noches por reserva, frente a 3,0 en la ciudad) y el **65,4 %**
-  incluye alguna noche de fin de semana.
+-   City Hotel: media de **2,20 noches entre semana** frente a **0,80 de
+    fin de semana**; el **47,2 %** de sus reservas no incluye ninguna
+    noche de fin de semana (y solo un 5,8 % es exclusivamente de fin de
+    semana).
+-   Resort Hotel: estancias más largas (**3,17** entre semana + **1,21**
+    de fin de semana ≈ 4,4 noches por reserva, frente a 3,0 en la
+    ciudad) y el **65,4 %** incluye alguna noche de fin de semana.
 
-Encaja con un perfil de viaje urbano más corto y laborable, mientras que el
-resort del Algarve combina semanas enteras y escapadas que incluyen el fin de
-semana.
+Encaja con un perfil de viaje urbano más corto y laborable, mientras que
+el resort del Algarve combina semanas enteras y escapadas que incluyen
+el fin de semana.
