@@ -1326,3 +1326,413 @@ print(g)
 Encaja con un perfil de viaje urbano más corto y laborable, mientras que
 el resort del Algarve combina semanas enteras y escapadas que incluyen
 el fin de semana.
+
+### P9. ¿Reservar antes supone pagar más o menos?
+
+> **Gráfico recomendado:** diagrama de caja de la tarifa media diaria
+> (`adr`) por tramos de antelación (`lead_time`), o barras de la media de
+> `adr` por tramo. **Variables a cruzar:** `adr` vs. `lead_time`,
+> desglosado por `hotel` y `market_segment`. **Insight esperado:** la
+> creencia de que los chollos de última hora salen más baratos no se
+> sostiene en general: con mucha antelación se accede a tarifas más
+> bajas, y la última hora solo es barata cuando el hotel tiene riesgo de
+> dejar habitaciones vacías (por ejemplo, el *resort* en temporada
+> baja). Relación con **P1**: la mezcla de segmentos de mercado cambia
+> con la antelación y arrastra la tarifa media, igual que la mezcla de
+> segmentos explicaba la brecha de cancelaciones entre hoteles.
+
+```{r}
+#FPS P9 - ¿Reservar antes supone pagar más o menos? Comparamos la tarifa media
+# diaria (ADR) por tramos de antelación (los mismos tramos que en P2):
+x$antelacion <- cut(x$lead_time, breaks = c(-Inf, 30, 90, 180, Inf),
+                    labels = c("< 30 días", "31-90 días", "91-180 días", "> 180 días"))
+
+adr_antelacion <- x %>%
+  group_by(antelacion) %>%
+  summarise(reservas = n(), adr_medio = mean(adr), adr_mediana = median(adr),
+            .groups = "drop")
+adr_antelacion
+
+adr_antelacion_hotel <- x %>%
+  group_by(hotel, antelacion) %>%
+  summarise(reservas = n(), adr_medio = mean(adr), adr_mediana = median(adr),
+            .groups = "drop")
+adr_antelacion_hotel
+```
+
+```{r}
+#FPS P9 - Gráfico: ADR medio por tramo y tipo de hotel (barras), y distribución
+# completa con el diagrama de caja (sin atípicos, para comparar las medianas):
+g=ggplot(data = adr_antelacion_hotel,
+         aes(x = antelacion, y = adr_medio, fill = hotel)) +
+  geom_col(position = "dodge") +
+  theme_light() +
+  labs(title = "Tarifa media diaria según la antelación de la reserva",
+       x = "Antelación (lead_time)", y = "ADR medio (euros)", fill = "") +
+  scale_y_continuous(labels = scales::comma)
+print(g)
+
+g=ggplot(data = x, aes(x = antelacion, y = adr, fill = hotel)) +
+  geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~ hotel) +
+  theme(legend.position = "none") +
+  theme_light() +
+  labs(title = "Distribución del ADR según la antelación y el tipo de hotel",
+       x = "Antelación (lead_time)", y = "ADR (euros)") +
+  scale_y_continuous(labels = scales::comma)
+print(g)
+```
+
+```{r}
+#FPS P9 - Relación con P1: la mezcla de segmentos cambia con la antelación y
+# arrastra la tarifa media (mismo efecto de composición que en P1):
+mix_antelacion <- x %>%
+  count(antelacion, market_segment) %>%
+  group_by(antelacion) %>%
+  mutate(peso = n / sum(n)) %>%
+  ungroup()
+mix_antelacion
+
+# ADR medio por tramo dentro de cada segmento (solo segmentos con volumen y
+# con datos en varios tramos):
+adr_segmento <- x %>%
+  group_by(market_segment, antelacion) %>%
+  summarise(reservas = n(), adr_medio = mean(adr), .groups = "drop") %>%
+  filter(reservas >= 200) %>%
+  group_by(market_segment) %>%
+  filter(n() >= 3) %>%
+  ungroup()
+
+g=ggplot(data = adr_segmento,
+         aes(x = antelacion, y = adr_medio, group = market_segment)) +
+  geom_line(linewidth = 1, color = "steelblue") +
+  geom_point(size = 2, color = "steelblue") +
+  facet_wrap(~ market_segment) +
+  theme_light() +
+  labs(title = "ADR medio según la antelación, dentro de cada segmento",
+       x = "Antelación (lead_time)", y = "ADR medio (euros)") +
+  scale_y_continuous(labels = scales::comma)
+print(g)
+```
+
+```{r}
+#FPS P9 - ¿Se mantiene el efecto al ajustar por composición? Regresión lineal
+# del ADR sobre la antelación (por cada 30 días), controlando por hotel,
+# segmento, tipo de cliente, habitación, comidas, personas, noches y mes:
+x$durada <- x$stays_in_week_nights + x$stays_in_weekend_nights
+m_antelacion <- lm(adr ~ I(lead_time / 30) + hotel + market_segment +
+                     customer_type + reserved_room_type + meal + adults +
+                     children + babies + durada + factor(mes_num), data = x)
+
+coef_antelacion <- summary(m_antelacion)$coefficients["I(lead_time/30)", ]
+ic_antelacion <- confint(m_antelacion, parm = "I(lead_time/30)")
+tibble(
+  termino = "Antelación (cada 30 días)",
+  efecto_adr = round(unname(coef_antelacion["Estimate"]), 2),
+  ic_95_inf = round(unname(ic_antelacion[1]), 2),
+  ic_95_sup = round(unname(ic_antelacion[2]), 2),
+  t = round(unname(coef_antelacion["t value"]), 1),
+  r2_ajustado = round(summary(m_antelacion)$adj.r.squared, 3)
+)
+```
+
+```{r}
+#FPS P9 - Robustez: repetimos el análisis solo con clientes finales (segmento
+# 'Online TA' y reservas transitorias), lejos de las tarifas de grupo:
+x_retail <- x %>%
+  filter(market_segment == "Online TA", customer_type == "Transient") %>%
+  mutate(durada = stays_in_week_nights + stays_in_weekend_nights)
+
+adr_retail <- x_retail %>%
+  group_by(antelacion) %>%
+  summarise(reservas = n(), adr_medio = mean(adr), adr_mediana = median(adr),
+            .groups = "drop")
+adr_retail
+
+m_retail <- lm(adr ~ I(lead_time / 30) + hotel + reserved_room_type + meal +
+                 adults + children + durada + factor(mes_num), data = x_retail)
+
+coef_retail <- summary(m_retail)$coefficients["I(lead_time/30)", ]
+ic_retail <- confint(m_retail, parm = "I(lead_time/30)")
+tibble(
+  termino = "Antelación (cada 30 días), clientes finales",
+  efecto_adr = round(unname(coef_retail["Estimate"]), 2),
+  ic_95_inf = round(unname(ic_retail[1]), 2),
+  ic_95_sup = round(unname(ic_retail[2]), 2),
+  t = round(unname(coef_retail["t value"]), 1),
+  r2_ajustado = round(summary(m_retail)$adj.r.squared, 3)
+)
+
+# Efecto de la antelación por hotel, con el mismo ajuste que en el modelo global
+# (para el matiz del Resort de la respuesta):
+m_city <- lm(adr ~ I(lead_time / 30) + market_segment + customer_type +
+               reserved_room_type + meal + adults + children + babies +
+               durada + factor(mes_num),
+             data = x %>% filter(hotel == "City Hotel"))
+m_resort <- lm(adr ~ I(lead_time / 30) + market_segment + customer_type +
+                 reserved_room_type + meal + adults + children + babies +
+                 durada + factor(mes_num),
+               data = x %>% filter(hotel == "Resort Hotel"))
+ic_city <- confint(m_city, parm = "I(lead_time/30)")
+ic_resort <- confint(m_resort, parm = "I(lead_time/30)")
+tibble(
+  hotel = c("City Hotel", "Resort Hotel"),
+  efecto_adr = round(c(unname(coef(m_city)["I(lead_time/30)"]),
+                       unname(coef(m_resort)["I(lead_time/30)"])), 2),
+  ic_95_inf = round(c(unname(ic_city[1]), unname(ic_resort[1])), 2),
+  ic_95_sup = round(c(unname(ic_city[2]), unname(ic_resort[2])), 2)
+)
+```
+
+#### Respuesta
+
+**La creencia no se sostiene: de media, reservar con antelación sale más
+barato, no más caro.** Las reservas con más de 180 días de margen son
+las más baratas, y las de última hora no son especialmente económicas:
+
+-   menos de 30 días: ADR medio **102,7 €** (mediana 93,3 €) en 37.248
+    reservas;
+-   31-90 días: **107,3 €** (mediana 97,0 €);
+-   91-180 días: **109,7 €** (mediana 100,3 €);
+-   más de 180 días: **93,5 €** (mediana 90,0 €).
+
+La relación no es lineal: los tramos intermedios son los más caros y
+solo el tramo muy anticipado se abarata.
+
+**Ojo con la composición (relación con P1):** la mezcla de segmentos
+cambia muchísimo con la antelación. En el tramo de más de 180 días, un
+**36,7 %** de las reservas son de *Groups* y un **29,2 %** de *Offline
+TA/TO* (tarifas negociadas con antelación), frente a solo **5,8 %** y
+**11,9 %** en las de menos de 30 días. Como en P1, comparar sin ajustar
+mezcla el efecto de composición con el efecto de precio.
+
+**¿Se mantiene el efecto al ajustar?** Sí, y con fuerza: en una regresión
+que controla por hotel, segmento, tipo de cliente, habitación, comidas,
+personas, noches y mes del año, cada 30 días extra de antelación se
+asocian a **-2,00 €** por noche (IC 95 % \[-2,05; -1,94\], t = -66,6;
+R² ajustado 0,57). Repitiendo el análisis solo con clientes finales
+(*Online TA* + *Transient*), lejos de las tarifas de grupo, el efecto es
+aún mayor: **-3,36 €** por noche y cada 30 días (IC 95 % \[-3,47;
+-3,25\]). Es decir: los chollos de última hora son más la excepción que
+la regla.
+
+**Matiz por hotel:** en el City lo último es lo más caro (ADR medio
+**112,6 €** por debajo de 30 días frente a **94,3 €** por encima de 180),
+mientras que en el Resort en crudo sí parece haber chollos de última
+hora (**87,8 €** de media, con mediana de solo **66,0 €**). Conviene no
+leerlo como un chollo general: en el Resort la última hora concentra
+estancias cortas de temporada baja (efecto estacional), y al ajustar por
+mes, segmento y demás factores el patrón se invierte: **-2,26 €** por
+noche y cada 30 días de antelación dentro del Resort (IC 95 % \[-2,36;
+-2,15\]) y **-1,68 €** en el City (IC 95 % \[-1,74; -1,63\]). Anticiparse
+sale más barato también en el Resort.
+
+**Limitaciones de esta conclusión:**
+
+-   **Asociación, no causalidad.** La antelación no se asigna al azar:
+    quien reserva con meses de margen es un perfil de cliente distinto
+    (familias, grupos, viaje planificado) y el modelo solo controla por
+    las variables observadas; pueden quedar factores ocultos (eventos,
+    promociones puntuales, ocupación del hotel, tarifas dinámicas).
+-   **No observamos el mercado en el momento de la compra.** El dataset
+    registra la tarifa final de la reserva, no la evolución del precio ni
+    la disponibilidad; para hablar de "chollos" de última hora haría
+    falta el histórico de tarifas ofrecidas, y aquí solo tenemos el
+    resultado.
+-   **El ADR de las reservas canceladas es un precio ofertado, no
+    pagado.** Las reservas muy anticipadas se cancelan mucho más (P2:
+    57,2 % de las de más de 180 días), así que el precio de las reservas
+    anticipadas mezcla precios pagados y precios abandonados.
+-   **Tarifas negociadas no observables.** Parte del efecto puede
+    reflejar condiciones contractuales de grupos y empresas que la
+    anonimización no recoge; por eso la robustez con clientes finales es
+    importante, pero tampoco elimina este sesgo del todo.
+-   **Ámbito y época.** Son dos hoteles de Portugal entre 2015 y 2017;
+    con el *revenue management* dinámico actual y en otros mercados el
+    resultado podría no reproducirse.
+
+### P10. ¿A más peticiones especiales, menos cancelaciones?
+
+> **Gráfico recomendado:** barras de la tasa de cancelación según el
+> número de peticiones especiales (`total_of_special_requests`), o
+> líneas por tipo de hotel y tramos de antelación. **Variables a
+> cruzar:** `total_of_special_requests` vs. cancelación
+> (`is_canceled`), desglosado por `hotel` y `lead_time`. **Insight
+> esperado:** la intuición se confirma: a más peticiones especiales,
+> menos cancelaciones, y el efecto se mantiene dentro de cada tramo de
+> antelación y en ambos hoteles. Ojo con la lectura causal: las
+> peticiones son un síntoma de que el viaje está decidido, no la causa
+> de no cancelar.
+
+```{r}
+#FPS P10 - ¿A más peticiones especiales, menos cancelaciones? Distribución de
+# 'total_of_special_requests' y tasa de cancelación por número de peticiones:
+x$peticiones <- x$total_of_special_requests
+
+peticiones_cancelacion <- x %>%
+  group_by(peticiones) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01),
+            .groups = "drop")
+peticiones_cancelacion
+
+g=ggplot(data = peticiones_cancelacion,
+         aes(x = peticiones, y = tasa_cancelacion)) +
+  geom_col(fill = "steelblue") +
+  geom_text(aes(label = scales::percent(tasa_cancelacion, accuracy = 0.1,
+                                        decimal.mark = ",", suffix = " %")),
+            vjust = -0.5, size = 3.5) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.55)) +
+  theme_light() +
+  labs(title = "Tasa de cancelación según el número de peticiones especiales",
+       x = "Peticiones especiales (total_of_special_requests)",
+       y = "Tasa de cancelación")
+print(g)
+```
+
+```{r}
+#FPS P10 - ¿Es un efecto de la antelación o del hotel? La tasa de cancelación
+# por peticiones dentro de cada tramo de antelación (relación con P2) y de cada
+# tipo de hotel:
+x$antelacion <- cut(x$lead_time, breaks = c(-Inf, 30, 90, 180, Inf),
+                    labels = c("< 30 días", "31-90 días", "91-180 días", "> 180 días"))
+
+peticiones_hotel <- x %>%
+  group_by(hotel, peticiones) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop")
+peticiones_hotel
+
+peticiones_antelacion <- x %>%
+  group_by(antelacion, peticiones) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop")
+peticiones_antelacion
+
+# Para el gráfico dejamos solo las celdas con volumen suficiente:
+peticiones_detalle <- x %>%
+  group_by(hotel, antelacion, peticiones) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop") %>%
+  filter(reservas >= 50)
+
+g=ggplot(data = peticiones_detalle,
+         aes(x = peticiones, y = tasa_cancelacion, color = antelacion,
+             group = antelacion)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  facet_wrap(~ hotel) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_light() +
+  labs(title = "Tasa de cancelación según las peticiones, por hotel y antelación",
+       x = "Peticiones especiales (total_of_special_requests)",
+       y = "Tasa de cancelación", color = "Antelación")
+print(g)
+```
+
+```{r}
+#FPS P10 - ¿Se mantiene el efecto al ajustar? Regresión logística de la
+# cancelación sobre las peticiones, controlando por antelación, hotel, segmento,
+# tipo de cliente, depósito, ADR, personas, noches y mes. Se lee como 'odds
+# ratio': por debajo de 1, cada petición extra reduce la probabilidad de
+# cancelar (y el efecto marginal traduce el resultado a puntos porcentuales):
+x$durada <- x$stays_in_week_nights + x$stays_in_weekend_nights
+
+m_peticiones <- glm(as.factor(cancelada01) ~ peticiones + lead_time + hotel +
+                      market_segment + customer_type + deposit_type + adr +
+                      adults + children + babies + durada + factor(mes_num),
+                    data = x, family = binomial)
+
+or_peticiones <- coef(m_peticiones)["peticiones"]
+ic_or <- confint.default(m_peticiones, parm = "peticiones")
+p_base <- predict(m_peticiones, type = "response")
+p_mas1 <- predict(m_peticiones,
+                  newdata = transform(x, peticiones = peticiones + 1),
+                  type = "response")
+tibble(
+  termino = "Una petición especial más",
+  odds_ratio = round(exp(unname(or_peticiones)), 3),
+  ic_95_inf = round(exp(unname(ic_or[1])), 3),
+  ic_95_sup = round(exp(unname(ic_or[2])), 3),
+  efecto_marginal_pp = round(100 * mean(p_mas1 - p_base), 1)
+)
+```
+
+```{r}
+#FPS P10 - Robustez: repetimos el análisis solo con clientes finales (segmento
+# 'Online TA' y reservas transitorias), lejos de las tarifas de grupo:
+x_retail <- x %>%
+  filter(market_segment == "Online TA", customer_type == "Transient")
+
+peticiones_retail <- x_retail %>%
+  group_by(peticiones) %>%
+  summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop")
+peticiones_retail
+
+m_retail <- glm(as.factor(cancelada01) ~ peticiones + lead_time + hotel +
+                  deposit_type + adr + adults + children + durada +
+                  factor(mes_num), data = x_retail, family = binomial)
+
+or_retail <- coef(m_retail)["peticiones"]
+ic_retail <- confint.default(m_retail, parm = "peticiones")
+tibble(
+  termino = "Una petición especial más, clientes finales",
+  odds_ratio = round(exp(unname(or_retail)), 3),
+  ic_95_inf = round(exp(unname(ic_retail[1])), 3),
+  ic_95_sup = round(exp(unname(ic_retail[2])), 3)
+)
+```
+
+#### Respuesta
+
+**La intuición se confirma, y con fuerza: a más peticiones especiales,
+menos cancelaciones.** La caída es brusca ya con la primera petición:
+
+-   sin peticiones (el **58,9 %** de las reservas): cancela el
+    **48,3 %**;
+-   1 petición: **22,2 %**;
+-   2 peticiones: **22,3 %**;
+-   3 peticiones: **18,1 %**;
+-   4 o más: **10,8 %** y **5,0 %** (con muestras pequeñas: 324 y 40
+    reservas).
+
+Mirado al revés, las reservas canceladas hacen de media **0,33**
+peticiones y el **75,9 %** no hizo ninguna; las que no cancelan, **0,72**
+de media y solo un **48,7 %** no hizo ninguna.
+
+**No es un efecto de la antelación ni del hotel:** la pendiente se
+mantiene dentro de cada tramo de antelación (en el de 31-90 días, por
+ejemplo, del **48,8 %** sin peticiones al **25,4 %** con una) y en los
+dos hoteles (en el City, del **55,6 %** al **22,3 %**; en el Resort, del
+**32,7 %** al **22,2 %**).
+
+**¿Se mantiene al ajustar?** Sí: en una regresión logística que
+controla por antelación, hotel, segmento, tipo de cliente, depósito,
+ADR, personas, noches y mes, cada petición especial extra multiplica por
+**0,475** las *odds* de cancelar (IC 95 % \[0,465; 0,486\]). En términos
+más intuitivos, una petición más se asocia a unos **-10,1 puntos**
+porcentuales de probabilidad de cancelación de media. Repitiendo el
+análisis solo con clientes finales (*Online TA* + *Transient*) el
+resultado se mantiene: **0,446** (IC 95 % \[0,435; 0,458\]).
+
+**Matiz:** el salto importante es de 0 a 1 petición; a partir de dos el
+descenso es más suave, y en los extremos (4 y 5 peticiones) hay pocas
+reservas, así que conviene leer la tendencia general y no cada escalón.
+
+**Limitaciones de esta conclusión:**
+
+-   **Asociación, no causalidad.** Hacer peticiones no evita la
+    cancelación por sí solo: ambas cosas reflejan el mismo perfil, el de
+    clientes con el viaje más decidido (familias, celebraciones,
+    estancias planificadas). La variable latente es el compromiso del
+    cliente, no el formulario de peticiones.
+-   **Tiempo de exposición.** Las peticiones se van acumulando en la
+    reserva, y las cancelaciones tempranas tienen menos oportunidad de
+    acumularlas: parte del efecto puede ser mecánico (quien cancela
+    pronto "no llega" a hacer peticiones) y no de intención.
+-   **Muestras pequeñas en los extremos.** Con 4 peticiones quedan 324
+    reservas y con 5 solo 40; las tasas de esos niveles son poco
+    fiables.
+-   **El dato tiene memoria corta.** El artículo de referencia advierte
+    que las reservas se modifican hasta el check-in y que las variables
+    se extrajeron el día anterior a la llegada prevista: el número de
+    peticiones registrado puede no ser el que había cuando se tomó la
+    decisión de cancelar.
+-   **Ámbito y época.** Son dos hoteles de Portugal entre 2015 y 2017;
+    la relación podría no trasladarse a otros mercados ni al presente.
