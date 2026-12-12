@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "d3-data-visualization": {
+      "commit": "31d70cc1dabdeb08f4e12e9b2209de4d262e7f96",
+      "computedHash": "ef5e0cc0d9003c45883bf28b8157aaa9ae1f9f2bd95ddec69df98664b6b94f71",
+      "skillPath": "plugins/build-web-data-visualization/skills/d3-data-visualization/SKILL.md",
+      "source": "openai/plugins",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "scrollytelling-and-parallax-data-visualization": {
+      "commit": "31d70cc1dabdeb08f4e12e9b2209de4d262e7f96",
+      "computedHash": "c293f72087ca611e27634524e3574b819ce67ba727c8df6e211fe0003894f19e",
+      "skillPath": "plugins/build-web-data-visualization/skills/scrollytelling-and-parallax-data-visualization/SKILL.md",
+      "source": "openai/plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
