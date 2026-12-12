@@ -657,16 +657,25 @@ print(g)
 ```
 
 ```{r}
-#FPS P1 - Barras apiladas al 100% de 'hotel' vs. cancelación, desglosadas por
-# segmento de mercado (market_segment):
-g=ggplot(data = x, aes(x = hotel, fill = cancelada)) +
-  geom_bar(position = "fill") +
-  facet_wrap(~ market_segment) +
-  scale_y_continuous(labels = scales::percent) +
-  theme_light() +
-  labs(title = "Cancelación por tipo de hotel y segmento de mercado",
-       x = "Tipo de hotel", y = "Proporción", fill = "") +
-  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+#FPS P1 - Marimekko ordenado de la cancelación por segmento de mercado (como el
+# de países por tasa de cancelación): la anchura de cada columna es el volumen de
+# reservas del segmento y, dentro, la proporción cancelada; las etiquetas muestran
+# cantidades (recuentos) en vez de porcentajes:
+segment_rates <- x %>%
+  group_by(market_segment) %>%
+  summarise(cancel_rate = mean(cancelada01), count = n()) %>%
+  arrange(-cancel_rate)
+
+x$market_segment <- factor(x$market_segment, levels = segment_rates$market_segment)
+
+g=ggplot(data = x) +
+  geom_marimekko(aes(fill = cancelada),
+                 formula = ~ market_segment | cancelada) +
+  geom_marimekko_label(aes(label = after_stat(weight))) +
+  theme_marimekko() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1)) +
+  labs(title = "Marimekko ordenado: cancelación por segmento de mercado",
+       x = "Segmento de mercado", fill = "Estado de cancelación")
 print(g)
 ```
 
@@ -791,14 +800,16 @@ planificado, cancela menos.
 > "última hora" prácticamente no se cancelan.
 
 ```{r}
-#FPS P2 - Distribución de la antelación ('lead_time') según el estado de la
-# reserva (violín + diagrama de caja):
-g=ggplot(data = x, aes(x = cancelada, y = lead_time, fill = cancelada)) +
+#FPS P2 - Distribución de la antelación ('lead_time') solo de las reservas
+# canceladas (violín + diagrama de caja):
+g=ggplot(data = x %>% filter(cancelada == "Cancelada"),
+         aes(x = cancelada, y = lead_time, fill = cancelada)) +
   geom_violin(alpha = 0.5) +
   geom_boxplot(width = 0.1, outlier.shape = NA) +
+  scale_fill_manual(values = c("No cancelada" = "#F8766D", "Cancelada" = "#00BFC4")) +
   coord_flip() +
   theme_light() +
-  labs(title = "Antelación de la reserva según su cancelación",
+  labs(title = "Antelación de las reservas canceladas",
        x = "", y = "Días de antelación (lead_time)", fill = "") +
   scale_y_continuous(labels = scales::comma)
 print(g)
@@ -1064,7 +1075,7 @@ ene_ago <- x %>%
 jul_dic
 ene_ago
 
-cat("Crecimiento julio-diciembre de 2015 a 2016:",
+cat("Crecimiento julio-diciembre de 2015 a 2016:", 
     scales::percent(jul_dic$julio_diciembre[jul_dic$anyo == "2016"] /
                     jul_dic$julio_diciembre[jul_dic$anyo == "2015"] - 1), "\n")
 cat("Crecimiento enero-agosto de 2016 a 2017:",
