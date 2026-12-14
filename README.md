@@ -1,5 +1,9 @@
 # Análisis visual de datos de reservas hoteleras
 
+> **Reportaje publicado:** <https://fps1001.github.io/cazadores-mitos-viajeros/>
+> (web interactiva «Cazadores de mitos viajeros», generada a partir de este
+> análisis; su código fuente está en `web/` y se sincroniza con `publicar_web.ps1`)
+
 Análisis exploratorio y visual del conjunto de datos de **reservas hoteleras**
 (Antonio, de Almeida y Nunes, 2019) para mostrar el potencial de la
 visualización de datos en la inspección y el análisis de un conjunto de datos.
