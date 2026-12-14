@@ -10,7 +10,7 @@
   // proveedor de imágenes). Cuando existan en web/assets/, poner `activas:
   // true` y se integrarán solas en la portada y el recuadro.
   const FOTOS = {
-    activas: false,
+    activas: true,
     portada: 'assets/portada.jpg',
     recepcion: 'assets/hotel-recepcion.jpg'
   };
