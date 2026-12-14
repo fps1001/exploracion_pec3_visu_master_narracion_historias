@@ -87,10 +87,11 @@ CAZA.scenes.mito3 = (function () {
       .attr('stroke', '#5C554A').attr('stroke-width', 1)
       .transition().duration(t)
       .attr('x1', d => x(d.min)).attr('x2', d => x(d.max));
-    // Caja: rango central (q1-q3)
+    // Caja: rango central (q1-q3), centrada en su tick
     grupos.selectAll('rect.cuerpo').data(d => [d]).join('rect')
       .attr('class', 'cuerpo')
       .attr('height', y.bandwidth()).attr('rx', 3)
+      .attr('y', -y.bandwidth() / 2)
       .attr('stroke', '#5C554A').attr('stroke-width', 0.8)
       .transition().duration(t)
       .attr('x', d => x(d.q1)).attr('width', d => x(d.q3) - x(d.q1))
@@ -111,26 +112,23 @@ CAZA.scenes.mito3 = (function () {
       .attr('fill', '#26221C')
       .text(d => CAZA.fmt.eur(d.mediana));
 
-    // ---- Anotaciones ----
-    const textos = {
-      1: ['86,5 € con turoperadores tradicionales', 'frente a 107 € en la venta directa'],
-      2: ['La venta directa no es la más barata', 'empresas: 65 € · grupos: 70,5 € · agencias online: 110 €']
-    };
-    const anota = svg.selectAll('g.anota').data(
-      textos[paso] ? [paso] : [], d => d
-    ).join('g').attr('class', 'anota annotation')
-      .attr('transform', paso === 1
-        ? `translate(${M.left - 140},${M.top + ih - 86})`
-        : `translate(${M.left - 140},${M.top + 8})`)
+    // ---- Anotación (estado 1): arriba a la derecha, sin tapar las cajas ----
+    const texto = ['86,5 € con turoperadores tradicionales',
+                   'frente a 107 € en la venta directa'];
+    const anota = svg.selectAll('g.anota').data(paso >= 1 ? [texto] : [], d => d[0])
+      .join('g').attr('class', 'anota annotation')
       .attr('opacity', 0);
     anota.each(function (d) {
       const s = d3.select(this);
-      s.selectAll('rect').data([null]).join('rect')
-        .attr('rx', 8).attr('width', 310).attr('height', 52);
-      s.selectAll('text').data(textos[d]).join('text')
-        .attr('x', 12).attr('y', (dd, i) => 21 + i * 18)
+      s.selectAll('rect').data([null]).join('rect').attr('rx', 8);
+      s.selectAll('text').data(d).join('text')
+        .attr('x', 14).attr('y', (dd, i) => 23 + i * 21)
         .attr('fill', (dd, i) => i === 0 ? '#26221C' : '#5C554A')
         .text(dd => dd);
+      const ancho = d3.max(s.selectAll('text').nodes(), n => n.getBBox().width) + 28;
+      s.select('rect').attr('width', ancho).attr('height', d.length * 21 + 14)
+        .attr('y', 2);
+      s.attr('transform', `translate(${M.left + iw - ancho - 8},${M.top + 6})`);
     });
     anota.transition().duration(t).attr('opacity', 1);
   }

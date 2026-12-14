@@ -43,8 +43,11 @@ CAZA.scenes.cierre = (function () {
   }
 
   function pintarStats() {
+    const global = Array.isArray(datos.cierre.global)
+      ? datos.cierre.global[0]
+      : datos.cierre.global;
     const fila = (hotelActivo === 'ambos')
-      ? datos.cierre.global
+      ? global
       : datos.cierre.hoteles.find(d => d.hotel === hotelActivo);
     const etiquetas = [
       [CAZA.fmt.num(fila.reservas), 'reservas analizadas'],

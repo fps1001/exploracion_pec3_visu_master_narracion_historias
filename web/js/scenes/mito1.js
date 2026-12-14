@@ -1,13 +1,13 @@
 /* =====================================================================
    mito1.js — Cancelación según la antelación
-   Estados: 0) lollipop por tramo · 1) dumbbell City vs Resort (mediana
-   de antelación) · 2) veredicto: énfasis en la pendiente.
+   Estados: 0) lollipop por tramo · 1) dumbbell City vs Resort con la
+   anotación de medianas. Una transición por mito.
    ===================================================================== */
 window.CAZA = window.CAZA || {};
 CAZA.scenes = CAZA.scenes || {};
 
 CAZA.scenes.mito1 = (function () {
-  const M = { top: 96, right: 34, bottom: 64, left: 70 };
+  const M = { top: 100, right: 40, bottom: 64, left: 74 };
   const HOTELES = ['City Hotel', 'Resort Hotel'];
   const colorHotel = d3.scaleOrdinal()
     .domain(HOTELES).range(['#1A5B8C', '#2E5E4E']);
@@ -35,11 +35,10 @@ CAZA.scenes.mito1 = (function () {
         resort: hh.find(d => d.hotel === 'Resort Hotel').tasa_cancelacion
       };
     });
-    const centro = d => x(d.tramo) + x.bandwidth() / 2;
-
     const x = d3.scaleBand().domain(filas.map(d => d.tramo))
       .range([0, iw]).padding(0.45);
     const y = d3.scaleLinear().domain([0, 0.72]).range([ih, 0]);
+    const centro = d => x(d.tramo) + x.bandwidth() / 2;
 
     g.selectAll('g.grid').data([null]).join('g').attr('class', 'grid')
       .call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(''))
@@ -54,10 +53,10 @@ CAZA.scenes.mito1 = (function () {
       .call(s => s.select('.domain').attr('stroke', '#D9D0C1'));
 
     svg.selectAll('text.chart-title').data([null]).join('text')
-      .attr('class', 'chart-title').attr('x', M.left).attr('y', 34)
+      .attr('class', 'chart-title').attr('x', 24).attr('y', 38)
       .text('La cancelación crece con la antelación');
     svg.selectAll('text.chart-subtitle').data([null]).join('text')
-      .attr('class', 'chart-subtitle').attr('x', M.left).attr('y', 56)
+      .attr('class', 'chart-subtitle').attr('x', 24).attr('y', 62)
       .text(paso === 0
         ? 'Reservas canceladas según cuándo se hicieron · 117.395 reservas'
         : 'City Hotel frente a Resort Hotel en cada tramo de antelación');
@@ -82,10 +81,10 @@ CAZA.scenes.mito1 = (function () {
       .attr('x', centro).attr('text-anchor', 'middle')
       .attr('fill', '#26221C')
       .transition().duration(t)
-      .attr('y', d => y(d.tasa) - 16)
+      .attr('y', d => y(d.tasa) - 17)
       .text(d => CAZA.fmt.pct(d.tasa));
 
-    // ---- Estados 1-2: dumbbell City vs Resort ----
+    // ---- Estado 1: dumbbell City vs Resort ----
     const gDumb = g.selectAll('g.dumb').data(paso >= 1 ? [null] : [])
       .join('g').attr('class', 'dumb');
     gDumb.selectAll('line.conector').data(paso >= 1 ? filas : [], d => d.tramo)
@@ -107,51 +106,47 @@ CAZA.scenes.mito1 = (function () {
       gDumb.selectAll(`text.${key}`)
         .data(paso >= 1 ? filas : [], d => d.tramo)
         .join('text').attr('class', `${key} data-label`)
-        .attr('font-size', '10.5px')
         .attr('text-anchor', lado === 1 ? 'start' : 'end')
         .attr('fill', colorHotel(hotel))
         .transition().duration(t)
-        .attr('x', d => centro(d) + 13 * lado)
+        .attr('x', d => centro(d) + 14 * lado)
         .attr('y', d => y(d[key]) + 4)
         .text(d => CAZA.fmt.pct(d[key]));
     });
 
-    // Leyenda directa (estados 1-2)
+    // Leyenda directa (estado 1)
     const leg = svg.selectAll('g.legenda').data(paso >= 1 ? [null] : [])
       .join('g').attr('class', 'legenda')
-      .attr('transform', `translate(${M.left + iw - 220},${M.top - 38})`);
+      .attr('transform', `translate(${M.left + iw - 250},${M.top - 36})`);
     leg.selectAll('g').data(HOTELES).join('g')
-      .attr('transform', (d, i) => `translate(${i * 118},0)`)
+      .attr('transform', (d, i) => `translate(${i * 128},0)`)
       .each(function (d) {
         const s = d3.select(this);
         s.selectAll('circle').data([null]).join('circle')
-          .attr('r', 5.5).attr('cy', -4).attr('fill', colorHotel(d));
+          .attr('r', 6).attr('cy', -5).attr('fill', colorHotel(d));
         s.selectAll('text').data([null]).join('text')
-          .attr('x', 12).attr('y', 0).attr('font-size', '11.5px')
+          .attr('x', 13).attr('y', 0).attr('font-size', '13px')
           .attr('fill', '#5C554A')
           .text(d === 'City Hotel' ? 'City (Lisboa)' : 'Resort (Algarve)');
       });
 
-    // ---- Anotaciones ----
-    const textos = {
-      1: ['Las canceladas se reservaron antes', 'mediana: 113 días frente a 47'],
-      2: ['Más antelación, más cancelación', 'de 18,9 % a 59,4 % entre los extremos']
-    };
-    const anota = svg.selectAll('g.anota').data(
-      textos[paso] ? [paso] : [], d => d
-    ).join('g').attr('class', 'anota annotation')
-      .attr('transform', paso === 1
-        ? `translate(${M.left + 8},${M.top + 8})`
-        : `translate(${M.left + iw - 276},${M.top + 8})`)
+    // ---- Anotación (estado 1): arriba a la izquierda, sin tapar nada ----
+    const texto = ['Las canceladas se reservaron antes',
+                   'mediana: 113 días frente a 47'];
+    const anota = svg.selectAll('g.anota').data(paso >= 1 ? [texto] : [], d => d[0])
+      .join('g').attr('class', 'anota annotation')
       .attr('opacity', 0);
     anota.each(function (d) {
       const s = d3.select(this);
-      s.selectAll('rect').data([null]).join('rect')
-        .attr('rx', 8).attr('width', 266).attr('height', 52);
-      s.selectAll('text').data(textos[d]).join('text')
-        .attr('x', 12).attr('y', (dd, i) => 21 + i * 18)
+      s.selectAll('rect').data([null]).join('rect').attr('rx', 8);
+      s.selectAll('text').data(d).join('text')
+        .attr('x', 14).attr('y', (dd, i) => 23 + i * 21)
         .attr('fill', (dd, i) => i === 0 ? '#26221C' : '#5C554A')
         .text(dd => dd);
+      const ancho = d3.max(s.selectAll('text').nodes(), n => n.getBBox().width) + 28;
+      s.select('rect').attr('width', ancho).attr('height', d.length * 21 + 14)
+        .attr('y', 2);
+      s.attr('transform', `translate(${M.left + 8},${M.top + 8})`);
     });
     anota.transition().duration(t).attr('opacity', 1);
   }
