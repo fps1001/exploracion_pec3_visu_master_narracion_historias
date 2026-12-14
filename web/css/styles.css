@@ -260,44 +260,47 @@ em { font-style: italic; }
   padding: 0 0.15em;
 }
 
-/* ---------- Recuadro (hallazgo secundario) ---------- */
-.aside {
-  background: var(--papel-2);
-  border-top: 1px solid var(--linea);
-  border-bottom: 1px solid var(--linea);
-  padding: 9vh 6vw;
+/* ---------- Banda editorial (respiro antes del veredicto) ---------- */
+.band {
+  height: 340px;
+  overflow: hidden;
 }
-.aside__inner {
-  max-width: 980px;
-  margin: 0 auto;
-}
-.aside__title {
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  color: var(--pino);
-}
-.aside__text {
-  max-width: 68ch;
-  font-size: 1.05rem;
-}
-.aside__graphic {
-  height: 380px;
-  margin-top: 2.5rem;
-}
-.aside__photo {
+.band img {
   width: 100%;
-  height: 280px;
+  height: 100%;
   object-fit: cover;
-  border-radius: var(--radio);
-  margin-top: 2.2rem;
+  filter: saturate(0.92);
+}
+
+/* Foto interludio dentro de la primera tarjeta de cada mito */
+.interludio {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 1.3rem;
   filter: saturate(0.92);
 }
 
 /* ---------- Cierre ---------- */
 .closing {
+  position: relative;
   background: var(--azulejo-oscuro);
   color: var(--papel);
+  overflow: hidden;
+}
+.closing__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  z-index: 0;
 }
 .closing__inner {
+  position: relative;
+  z-index: 2;
   max-width: 1080px;
   margin: 0 auto;
   padding: 11vh 6vw 6vh;
@@ -409,6 +412,8 @@ em { font-style: italic; }
 }
 
 .footer {
+  position: relative;
+  z-index: 2;
   border-top: 1px solid rgba(253, 251, 247, 0.18);
   padding: 1.6rem 6vw;
   font-size: 0.85rem;

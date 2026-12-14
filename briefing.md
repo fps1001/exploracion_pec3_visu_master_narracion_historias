@@ -175,16 +175,11 @@ Estructura narrativa paso a paso del reportaje.
 
 ## 5. Hallazgos secundarios
 
-La estacionalidad de las cancelaciones también puede aparecer como un
-pequeño descubrimiento complementario dentro del reportaje, si encaja
-visualmente y no rompe el hilo principal.
-
-En particular, abril, mayo y junio presentan tasas de cancelación más
-elevadas, aunque no concentran necesariamente el mayor número absoluto de
-reservas canceladas.
-
-Puede funcionar como una pequeña sorpresa o recuadro editorial, pero no
-debe convertirse en un mito principal.
+> **Descartado.** El recuadro de estacionalidad (abril, mayo y junio con
+> las tasas de cancelación más elevadas) se eliminó del reportaje por
+> decisión editorial: no conecta con el hilo de los tres mitos. Queda aquí
+> constancia del hallazgo por si se retoma en otro formato, pero no debe
+> aparecer en la web.
 
 No incluir el análisis de las peticiones especiales de los clientes como
 parte de esta historia: pertenece a una línea de investigación diferente.

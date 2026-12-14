@@ -24,6 +24,23 @@ CAZA.fmt = (function () {
   };
 })();
 
+// Traducción de los segmentos de mercado a lenguaje comprensible
+CAZA.fmt.segmento = (function () {
+  const MAPA = {
+    'Online TA': 'Agencias online',
+    'Offline TA/TO': 'Agencias y turoperadores',
+    'Direct': 'Venta directa',
+    'Corporate': 'Empresas',
+    'Groups': 'Grupos',
+    'Aviation': 'Aviación',
+    'Complementary': 'Cortesía',
+    'Undefined': 'Sin definir',
+    'TA/TO': 'Agencias y turoperadores',
+    'GDS': 'Sistemas globales (GDS)'
+  };
+  return (nombre) => MAPA[nombre] || nombre;
+})();
+
 // Movimiento reducido: sin transiciones largas
 CAZA.rm = window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;

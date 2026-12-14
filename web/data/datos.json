@@ -7914,9 +7914,11 @@
         "min": 12,
         "q1": 12,
         "mediana": 15,
-        "q3": 15,
+        "q3": 18,
         "max": 18,
-        "media": 15
+        "media": 15,
+        "tasa_cancelacion": 1,
+        "antelacion_mediana": 1.5
       },
       {
         "market_segment": "Complementary",
@@ -7924,9 +7926,11 @@
         "min": 1,
         "q1": 5.6,
         "mediana": 20,
-        "q3": 20,
-        "max": 56,
-        "media": 34.0407936507937
+        "q3": 56,
+        "max": 109.65,
+        "media": 34.0407936507937,
+        "tasa_cancelacion": 0.0793650793650794,
+        "antelacion_mediana": 11
       },
       {
         "market_segment": "Corporate",
@@ -7934,9 +7938,11 @@
         "min": 1,
         "q1": 45,
         "mediana": 65,
-        "q3": 65,
-        "max": 88.2,
-        "media": 70.4709500959693
+        "q3": 88.2,
+        "max": 153,
+        "media": 70.4709500959693,
+        "tasa_cancelacion": 0.189443378119002,
+        "antelacion_mediana": 7
       },
       {
         "market_segment": "Groups",
@@ -7944,9 +7950,11 @@
         "min": 13,
         "q1": 62,
         "mediana": 70.53,
-        "q3": 70.53,
-        "max": 95,
-        "media": 80.5118791225648
+        "q3": 95,
+        "max": 144,
+        "media": 80.5118791225648,
+        "tasa_cancelacion": 0.617323720407015,
+        "antelacion_mediana": 162
       },
       {
         "market_segment": "Offline TA/TO",
@@ -7954,9 +7962,11 @@
         "min": 8,
         "q1": 68.5,
         "mediana": 86.53,
-        "q3": 86.53,
-        "max": 109,
-        "media": 88.3428145542855
+        "q3": 109,
+        "max": 169.36,
+        "media": 88.3428145542855,
+        "tasa_cancelacion": 0.346229535652975,
+        "antelacion_mediana": 111
       },
       {
         "market_segment": "Aviation",
@@ -7964,9 +7974,11 @@
         "min": 79,
         "q1": 95,
         "mediana": 95,
-        "q3": 95,
-        "max": 110,
-        "media": 102.743203463203
+        "q3": 110,
+        "max": 126,
+        "media": 102.743203463203,
+        "tasa_cancelacion": 0.220779220779221,
+        "antelacion_mediana": 3
       },
       {
         "market_segment": "Direct",
@@ -7974,9 +7986,11 @@
         "min": 2,
         "q1": 76.5,
         "mediana": 107,
-        "q3": 107,
-        "max": 150,
-        "media": 117.702004692177
+        "q3": 150,
+        "max": 260,
+        "media": 117.702004692177,
+        "tasa_cancelacion": 0.153951945635466,
+        "antelacion_mediana": 16
       },
       {
         "market_segment": "Online TA",
@@ -7984,109 +7998,195 @@
         "min": 0.5,
         "q1": 85.5,
         "mediana": 110,
-        "q3": 110,
-        "max": 142.2,
-        "media": 117.985853658537
+        "q3": 142.2,
+        "max": 227.22,
+        "media": 117.985853658537,
+        "tasa_cancelacion": 0.369401654542861,
+        "antelacion_mediana": 59
       }
     ],
     "segmentos_hotel": [
       {
-        "hotel": "City Hotel",
-        "market_segment": "Aviation",
-        "reservas": 231,
-        "mediana": 95,
-        "media": 102.743203463203
-      },
-      {
-        "hotel": "City Hotel",
+        "hotel": "Resort Hotel",
         "market_segment": "Complementary",
-        "reservas": 34,
-        "mediana": 36.165,
-        "media": 41.4538235294118
-      },
-      {
-        "hotel": "City Hotel",
-        "market_segment": "Corporate",
-        "reservas": 2953,
-        "mediana": 80,
-        "media": 84.0143108703014
-      },
-      {
-        "hotel": "City Hotel",
-        "market_segment": "Direct",
-        "reservas": 5978,
-        "mediana": 112.5,
-        "media": 121.718016058883
-      },
-      {
-        "hotel": "City Hotel",
-        "market_segment": "Groups",
-        "reservas": 13830,
-        "mediana": 75,
-        "media": 85.812
-      },
-      {
-        "hotel": "City Hotel",
-        "market_segment": "Offline TA/TO",
-        "reservas": 16508,
-        "mediana": 90,
-        "media": 94.0238593409256
-      },
-      {
-        "hotel": "City Hotel",
-        "market_segment": "Online TA",
-        "reservas": 38553,
-        "mediana": 114.3,
-        "media": 119.486061266309
+        "reservas": 29,
+        "min": 2,
+        "q1": 5.2,
+        "mediana": 9.14,
+        "q3": 48,
+        "max": 109.65,
+        "media": 25.3496551724138,
+        "tasa_cancelacion": 0.0689655172413793,
+        "antelacion_mediana": 11
       },
       {
         "hotel": "City Hotel",
         "market_segment": "Undefined",
         "reservas": 2,
+        "min": 12,
+        "q1": 12,
         "mediana": 15,
-        "media": 15
+        "q3": 18,
+        "max": 18,
+        "media": 15,
+        "tasa_cancelacion": 1,
+        "antelacion_mediana": 1.5
       },
       {
-        "hotel": "Resort Hotel",
+        "hotel": "City Hotel",
         "market_segment": "Complementary",
-        "reservas": 29,
-        "mediana": 9.14,
-        "media": 25.3496551724138
+        "reservas": 34,
+        "min": 1,
+        "q1": 6,
+        "mediana": 36.165,
+        "q3": 65,
+        "max": 139,
+        "media": 41.4538235294118,
+        "tasa_cancelacion": 0.0882352941176471,
+        "antelacion_mediana": 9
       },
       {
         "hotel": "Resort Hotel",
         "market_segment": "Corporate",
         "reservas": 2257,
+        "min": 5,
+        "q1": 35,
         "mediana": 42,
-        "media": 52.7511696942844
-      },
-      {
-        "hotel": "Resort Hotel",
-        "market_segment": "Direct",
-        "reservas": 6383,
-        "mediana": 95,
-        "media": 113.940808397305
-      },
-      {
-        "hotel": "Resort Hotel",
-        "market_segment": "Groups",
-        "reservas": 5727,
-        "mediana": 66,
-        "media": 67.7127396542693
+        "q3": 58,
+        "max": 92,
+        "media": 52.7511696942844,
+        "tasa_cancelacion": 0.154630039875942,
+        "antelacion_mediana": 6
       },
       {
         "hotel": "Resort Hotel",
         "market_segment": "Offline TA/TO",
         "reservas": 7375,
+        "min": 1.56,
+        "q1": 46,
         "mediana": 65.07,
-        "media": 75.6265179661017
+        "q3": 96.3,
+        "max": 171.69,
+        "media": 75.6265179661017,
+        "tasa_cancelacion": 0.152406779661017,
+        "antelacion_mediana": 110
+      },
+      {
+        "hotel": "Resort Hotel",
+        "market_segment": "Groups",
+        "reservas": 5727,
+        "min": 4.5,
+        "q1": 49,
+        "mediana": 66,
+        "q3": 80,
+        "max": 125.43,
+        "media": 67.7127396542693,
+        "tasa_cancelacion": 0.430242709970316,
+        "antelacion_mediana": 162
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Groups",
+        "reservas": 13830,
+        "min": 6,
+        "q1": 62,
+        "mediana": 75,
+        "q3": 100,
+        "max": 157,
+        "media": 85.812,
+        "tasa_cancelacion": 0.694793926247289,
+        "antelacion_mediana": 164
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Corporate",
+        "reservas": 2953,
+        "min": 31,
+        "q1": 65,
+        "mediana": 80,
+        "q3": 95,
+        "max": 140,
+        "media": 84.0143108703014,
+        "tasa_cancelacion": 0.216051473078226,
+        "antelacion_mediana": 10
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Offline TA/TO",
+        "reservas": 16508,
+        "min": 23,
+        "q1": 75,
+        "mediana": 90,
+        "q3": 110,
+        "max": 161.8,
+        "media": 94.0238593409256,
+        "tasa_cancelacion": 0.432820450690574,
+        "antelacion_mediana": 111
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Aviation",
+        "reservas": 231,
+        "min": 79,
+        "q1": 95,
+        "mediana": 95,
+        "q3": 110,
+        "max": 126,
+        "media": 102.743203463203,
+        "tasa_cancelacion": 0.220779220779221,
+        "antelacion_mediana": 3
+      },
+      {
+        "hotel": "Resort Hotel",
+        "market_segment": "Direct",
+        "reservas": 6383,
+        "min": 2,
+        "q1": 60,
+        "mediana": 95,
+        "q3": 160,
+        "max": 310,
+        "media": 113.940808397305,
+        "tasa_cancelacion": 0.134106219645934,
+        "antelacion_mediana": 12
       },
       {
         "hotel": "Resort Hotel",
         "market_segment": "Online TA",
         "reservas": 17535,
+        "min": 4,
+        "q1": 60,
         "mediana": 95.71,
-        "media": 114.687450242372
+        "q3": 159,
+        "max": 307.5,
+        "media": 114.687450242372,
+        "tasa_cancelacion": 0.35597376675221,
+        "antelacion_mediana": 55
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Direct",
+        "reservas": 5978,
+        "min": 7.8,
+        "q1": 90,
+        "mediana": 112.5,
+        "q3": 145,
+        "max": 227.25,
+        "media": 121.718016058883,
+        "tasa_cancelacion": 0.17514218802275,
+        "antelacion_mediana": 20
+      },
+      {
+        "hotel": "City Hotel",
+        "market_segment": "Online TA",
+        "reservas": 38553,
+        "min": 21,
+        "q1": 91.8,
+        "mediana": 114.3,
+        "q3": 139.5,
+        "max": 211,
+        "media": 119.486061266309,
+        "tasa_cancelacion": 0.375509039504059,
+        "antelacion_mediana": 60
       }
     ],
     "canales": [
@@ -8096,9 +8196,11 @@
         "min": 12,
         "q1": 12,
         "mediana": 18,
-        "q3": 18,
-        "max": 76.5,
-        "media": 46.24
+        "q3": 76.5,
+        "max": 112.7,
+        "media": 46.24,
+        "tasa_cancelacion": 0.8,
+        "antelacion_mediana": 2
       },
       {
         "distribution_channel": "Corporate",
@@ -8106,9 +8208,11 @@
         "min": 1,
         "q1": 45,
         "mediana": 65,
-        "q3": 65,
-        "max": 90,
-        "media": 71.395
+        "q3": 90,
+        "max": 154.8,
+        "media": 71.395,
+        "tasa_cancelacion": 0.223387843258254,
+        "antelacion_mediana": 10
       },
       {
         "distribution_channel": "TA/TO",
@@ -8116,9 +8220,11 @@
         "min": 0.26,
         "q1": 73.1,
         "mediana": 96,
-        "q3": 96,
-        "max": 126,
-        "media": 104.268598455917
+        "q3": 126,
+        "max": 205.33,
+        "media": 104.268598455917,
+        "tasa_cancelacion": 0.413506595380138,
+        "antelacion_mediana": 84
       },
       {
         "distribution_channel": "Direct",
@@ -8126,9 +8232,11 @@
         "min": 1,
         "q1": 72,
         "mediana": 99,
-        "q3": 99,
-        "max": 145,
-        "media": 112.888108147184
+        "q3": 145,
+        "max": 254.31,
+        "media": 112.888108147184,
+        "tasa_cancelacion": 0.177618737800911,
+        "antelacion_mediana": 22
       },
       {
         "distribution_channel": "GDS",
@@ -8136,255 +8244,11 @@
         "min": 59.5,
         "q1": 94,
         "mediana": 116,
-        "q3": 116,
-        "max": 149,
-        "media": 123.105714285714
-      }
-    ]
-  },
-  "estacionalidad": {
-    "meses": [
-      {
-        "mes_num": 1,
-        "reservas": 5799,
-        "tasa_cancelacion": 0.309536126918434,
-        "mes": "enero"
-      },
-      {
-        "mes_num": 2,
-        "reservas": 7919,
-        "tasa_cancelacion": 0.337921454729132,
-        "mes": "febrero"
-      },
-      {
-        "mes_num": 3,
-        "reservas": 9636,
-        "tasa_cancelacion": 0.325446243254462,
-        "mes": "marzo"
-      },
-      {
-        "mes_num": 4,
-        "reservas": 10952,
-        "tasa_cancelacion": 0.411249086924763,
-        "mes": "abril"
-      },
-      {
-        "mes_num": 5,
-        "reservas": 11608,
-        "tasa_cancelacion": 0.401361130254997,
-        "mes": "mayo"
-      },
-      {
-        "mes_num": 6,
-        "reservas": 10817,
-        "tasa_cancelacion": 0.418138115928631,
-        "mes": "junio"
-      },
-      {
-        "mes_num": 7,
-        "reservas": 12487,
-        "tasa_cancelacion": 0.378153279410587,
-        "mes": "julio"
-      },
-      {
-        "mes_num": 8,
-        "reservas": 13707,
-        "tasa_cancelacion": 0.38141095790472,
-        "mes": "agosto"
-      },
-      {
-        "mes_num": 9,
-        "reservas": 10349,
-        "tasa_cancelacion": 0.395400521789545,
-        "mes": "septiembre"
-      },
-      {
-        "mes_num": 10,
-        "reservas": 10928,
-        "tasa_cancelacion": 0.385157393850659,
-        "mes": "octubre"
-      },
-      {
-        "mes_num": 11,
-        "reservas": 6635,
-        "tasa_cancelacion": 0.318010550113037,
-        "mes": "noviembre"
-      },
-      {
-        "mes_num": 12,
-        "reservas": 6558,
-        "tasa_cancelacion": 0.359103385178408,
-        "mes": "diciembre"
-      }
-    ],
-    "meses_hotel": [
-      {
-        "hotel": "City Hotel",
-        "mes_num": 1,
-        "reservas": 3669,
-        "tasa_cancelacion": 0.402289452166803,
-        "mes": "enero"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 2,
-        "reservas": 4873,
-        "tasa_cancelacion": 0.387030576646829,
-        "mes": "febrero"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 3,
-        "reservas": 6364,
-        "tasa_cancelacion": 0.373821495914519,
-        "mes": "marzo"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 4,
-        "reservas": 7405,
-        "tasa_cancelacion": 0.465901417960837,
-        "mes": "abril"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 5,
-        "reservas": 8118,
-        "tasa_cancelacion": 0.448755851194876,
-        "mes": "mayo"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 6,
-        "reservas": 7814,
-        "tasa_cancelacion": 0.450601484514973,
-        "mes": "junio"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 7,
-        "reservas": 7976,
-        "tasa_cancelacion": 0.412863590772317,
-        "mes": "julio"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 8,
-        "reservas": 8858,
-        "tasa_cancelacion": 0.40550914427636,
-        "mes": "agosto"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 9,
-        "reservas": 7280,
-        "tasa_cancelacion": 0.425824175824176,
-        "mes": "septiembre"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 10,
-        "reservas": 7466,
-        "tasa_cancelacion": 0.435172783284222,
-        "mes": "octubre"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 11,
-        "reservas": 4260,
-        "tasa_cancelacion": 0.388028169014084,
-        "mes": "noviembre"
-      },
-      {
-        "hotel": "City Hotel",
-        "mes_num": 12,
-        "reservas": 4006,
-        "tasa_cancelacion": 0.431852221667499,
-        "mes": "diciembre"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 1,
-        "reservas": 2130,
-        "tasa_cancelacion": 0.149765258215962,
-        "mes": "enero"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 2,
-        "reservas": 3046,
-        "tasa_cancelacion": 0.25935653315824,
-        "mes": "febrero"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 3,
-        "reservas": 3272,
-        "tasa_cancelacion": 0.231356968215159,
-        "mes": "marzo"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 4,
-        "reservas": 3547,
-        "tasa_cancelacion": 0.297152523259092,
-        "mes": "abril"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 5,
-        "reservas": 3490,
-        "tasa_cancelacion": 0.291117478510029,
-        "mes": "mayo"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 6,
-        "reservas": 3003,
-        "tasa_cancelacion": 0.333666333666334,
-        "mes": "junio"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 7,
-        "reservas": 4511,
-        "tasa_cancelacion": 0.316781201507426,
-        "mes": "julio"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 8,
-        "reservas": 4849,
-        "tasa_cancelacion": 0.337389152402557,
-        "mes": "agosto"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 9,
-        "reservas": 3069,
-        "tasa_cancelacion": 0.323232323232323,
-        "mes": "septiembre"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 10,
-        "reservas": 3462,
-        "tasa_cancelacion": 0.277296360485269,
-        "mes": "octubre"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 11,
-        "reservas": 2375,
-        "tasa_cancelacion": 0.192421052631579,
-        "mes": "noviembre"
-      },
-      {
-        "hotel": "Resort Hotel",
-        "mes_num": 12,
-        "reservas": 2552,
-        "tasa_cancelacion": 0.244905956112853,
-        "mes": "diciembre"
+        "q3": 149,
+        "max": 220,
+        "media": 123.105714285714,
+        "tasa_cancelacion": 0.195767195767196,
+        "antelacion_mediana": 11
       }
     ]
   },

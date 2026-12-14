@@ -129,40 +129,32 @@ mito2 <- list(
 )
 
 # --- 4. Mito 3: canal de compra y precio (market_segment) --------------------
-box_stats <- function(df, grupo) {
+# Nota: boxplot.stats() devuelve c(bigote inf., cuartil 1, mediana, cuartil 3,
+# bigote sup.); de ahí se toman los cinco valores.
+box_stats <- function(df, ...) {
   df %>%
-    group_by({{grupo}}) %>%
+    group_by(...) %>%
     summarise(reservas = n(),
               min = boxplot.stats(adr)$stats[1],
               q1 = boxplot.stats(adr)$stats[2],
-              mediana = median(adr),
-              q3 = boxplot.stats(adr)$stats[3],
-              max = boxplot.stats(adr)$stats[4],
+              mediana = boxplot.stats(adr)$stats[3],
+              q3 = boxplot.stats(adr)$stats[4],
+              max = boxplot.stats(adr)$stats[5],
               media = mean(adr),
+              tasa_cancelacion = mean(cancelada01),
+              antelacion_mediana = median(lead_time),
               .groups = "drop") %>%
     arrange(mediana)
 }
 
 mito3 <- list(
   segmentos = box_stats(x, market_segment),
-  segmentos_hotel = x %>%
-    group_by(hotel, market_segment) %>%
-    summarise(reservas = n(), mediana = median(adr), media = mean(adr),
-              .groups = "drop"),
+  segmentos_hotel = box_stats(x, hotel, market_segment),
   canales = box_stats(x, distribution_channel)
 )
 
-# --- 5. Recuadro: estacionalidad de las cancelaciones ------------------------
-estacionalidad <- list(
-  meses = x %>%
-    group_by(mes_num) %>%
-    summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop") %>%
-    mutate(mes = MESES_ES[mes_num]) %>% arrange(mes_num),
-  meses_hotel = x %>%
-    group_by(hotel, mes_num) %>%
-    summarise(reservas = n(), tasa_cancelacion = mean(cancelada01), .groups = "drop") %>%
-    mutate(mes = MESES_ES[mes_num]) %>% arrange(hotel, mes_num)
-)
+# --- 5. Estacionalidad: fuera del reportaje (decisión editorial) -------------
+# El recuadro de la primavera se eliminó por no conectar con el hilo de los mitos.
 
 # --- 6. Cierre: explorador por hotel ----------------------------------------
 cierre <- list(
@@ -194,7 +186,6 @@ datos <- list(
   mito1 = mito1,
   mito2 = mito2,
   mito3 = mito3,
-  estacionalidad = estacionalidad,
   cierre = cierre
 )
 

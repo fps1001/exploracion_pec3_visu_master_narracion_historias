@@ -146,18 +146,18 @@ agujeros narrativos.
 ## 8. Estado de la implementación
 
 - ✅ **Fases 1-8 completadas**: `web/` navegable de principio a fin con
-  portada (constelación), Mito 1 (barras + resaltado + desglose hotel),
-  Mito 2 (*morphing* a dispersión + tendencia + última semana), Mito 3
-  (cajas por segmento), recuadro de estacionalidad y cierre con explorador
-  (filtros Ambos/City/Resort, stats y tooltips). Verificado en navegador,
-  sin errores de consola.
+  portada, Mito 1, Mito 2, Mito 3 y cierre con explorador. Verificado en
+  navegador, sin errores de consola.
 - ✅ **Datos**: `datos_web.R` → `web/data/datos.json` + `datos.js`. Las
   cifras de control coinciden con `hotel_bookings.Rmd`.
-- ⏳ **Fase pendiente — fotografías**: la generación con IA falló por
-  credenciales del proveedor. Los huecos están preparados (`<img
-  data-foto="portada|recepcion">`) y el interruptor está en `CAZA.fotos`
-  (`js/main.js`). Cuando se generen, guardarlas como
-  `web/assets/portada.jpg` y `web/assets/hotel-recepcion.jpg` y poner
-  `activas: true`.
-- ⏳ **Pruebas finales**: revisión en tablet/móvil físico y checklist de
-  rigor (fase 9-10) cuando las fotos estén integradas.
+- ✅ **Fotografías**: las 6 imágenes generadas con IA están integradas
+  (`portada`, `mito1`, `mito2`, `mito3`, `hotel-recepcion` como banda de
+  respiro y `cierre` de fondo). Interruptor `CAZA.fotos` en `js/main.js`.
+- ✅ **Revisión de estilo (ronda 2)**: recuadro de estacionalidad eliminado
+  (decisión editorial: no conectaba con el hilo); narrativa más concisa
+  (3 tarjetas por mito, sin estado gris inicial); gráficos renovados —
+  lollipop → dumbbell (Mito 1), curva con degradado → nube (Mito 2) y cajas
+  corregidas (Mito 3); segmentos de mercado traducidos; explorador ampliado
+  (4 métricas × 3 hoteles, tooltips con todo el detalle).
+- ⏳ **Pruebas finales**: revisión en tablet/móvil físico (la maquetación
+  responsive está implementada) y lectura final del texto.

@@ -6,13 +6,16 @@
 (function () {
   const data = window.CAZA_DATOS;
 
-  // Fotografías editoriales: pendientes de generar (fallo de credenciales del
-  // proveedor de imágenes). Cuando existan en web/assets/, poner `activas:
-  // true` y se integrarán solas en la portada y el recuadro.
+  // Fotografías editoriales (generadas con IA, en web/assets/). Si falta un
+  // archivo, la imagen se retira sola y manda el fondo degradado.
   const FOTOS = {
     activas: true,
     portada: 'assets/portada.jpg',
-    recepcion: 'assets/hotel-recepcion.jpg'
+    mito1: 'assets/mito1.jpg',
+    mito2: 'assets/mito2.jpg',
+    mito3: 'assets/mito3.jpg',
+    recepcion: 'assets/hotel-recepcion.jpg',
+    cierre: 'assets/cierre.jpg'
   };
   if (FOTOS.activas) {
     document.querySelectorAll('[data-foto]').forEach(img => {
